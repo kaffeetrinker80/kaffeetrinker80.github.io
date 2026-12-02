@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-02",
+    "tool": "Probenahmeprotokoll-Generator",
+    "text": "Updated to V1.5.2",
+    "type": "update",
+    "category": "nova",
+    "auto": true,
+    "version": "1.5.2",
+    "key": "nova/probenahmeprotokoll"
+  },
+  {
     "date": "2026-12-01",
     "tool": "Convention Organization Chart",
     "text": "Updated",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": null,
     "key": "theocratic/attendant-tool"
-  },
-  {
-    "date": "2026-10-10",
-    "tool": "ID3 Studio",
-    "text": "Updated",
-    "type": "update",
-    "category": "projects",
-    "auto": true,
-    "version": null,
-    "key": "private/id3-studio"
   }
 ]
