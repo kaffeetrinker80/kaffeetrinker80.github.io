@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-07",
+    "tool": "Microphone Service Tool",
+    "text": "Updated to V3.5.0",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "3.5.0",
+    "key": "theocratic/microphoneservice-tool"
+  },
+  {
     "date": "2026-12-02",
     "tool": "Probenahmeprotokoll-Generator",
     "text": "Updated to V1.5.2",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "1.41",
     "key": "theocratic/attendance-counting"
-  },
-  {
-    "date": "2026-10-10",
-    "tool": "Attendant Tool",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/attendant-tool"
   }
 ]
