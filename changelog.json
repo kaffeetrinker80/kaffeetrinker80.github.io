@@ -10,6 +10,16 @@
     "key": "private/emailsignature"
   },
   {
+    "date": "2026-12-09",
+    "tool": "Spülprotokoll / Arbeitsnachweis",
+    "text": "Updated to V2.4.14",
+    "type": "update",
+    "category": "work",
+    "auto": true,
+    "version": "2.4.14",
+    "key": "worktools/spuelprotokoll"
+  },
+  {
     "date": "2026-12-08",
     "tool": "Volunteers List",
     "text": "Updated",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": null,
     "key": "theocratic/kh-cleaning-generator"
-  },
-  {
-    "date": "2026-10-17",
-    "tool": "KH Winter Service",
-    "text": "Updated to V0.15.0",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "0.15.0",
-    "key": "theocratic/kh-winterservice"
   }
 ]
