@@ -20,6 +20,16 @@
     "key": "nova/probenahmeplan-generator"
   },
   {
+    "date": "2026-12-11",
+    "tool": "Spülprotokoll / Arbeitsnachweis",
+    "text": "Updated to V2.4.15",
+    "type": "update",
+    "category": "work",
+    "auto": true,
+    "version": "2.4.15",
+    "key": "worktools/spuelprotokoll"
+  },
+  {
     "date": "2026-12-10",
     "tool": "Signature Library",
     "text": "Updated to V1.1.0",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "2.8.2",
     "key": "theocratic/ptc-tool"
-  },
-  {
-    "date": "2026-10-23",
-    "tool": "Attendant Tool",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/attendant-tool"
   }
 ]
