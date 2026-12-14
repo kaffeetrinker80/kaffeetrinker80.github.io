@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-14",
+    "tool": "Volunteers List",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": null,
+    "key": "theocratic/congregation-volunteers"
+  },
+  {
     "date": "2026-12-13",
     "tool": "Volunteers List",
     "text": "Updated",
@@ -781,16 +791,6 @@
   },
   {
     "date": "2026-10-25",
-    "tool": "Attendant Tool",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/attendant-tool"
-  },
-  {
-    "date": "2026-10-24",
     "tool": "Attendant Tool",
     "text": "Updated",
     "type": "update",
