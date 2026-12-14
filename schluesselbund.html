@@ -309,6 +309,24 @@
     .side-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
     .side-tools .wide { grid-column: 1 / -1; }
 
+    /* ---------- Datenstand ---------- */
+    .data-state { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: .8rem; }
+    .data-state summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+    .data-state summary::-webkit-details-marker { display: none; }
+    .data-state summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+    .data-state[open] summary::after { transform: rotate(180deg); }
+    .ds-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+    .data-state.ok .ds-dot { background: var(--accent); }
+    .data-state.warn .ds-dot { background: var(--danger); }
+    .ds-title { font-weight: 700; }
+    .ds-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .04em; color: var(--text); }
+    .ds-body { padding: 0 10px 10px; color: var(--muted); display: grid; gap: 4px; }
+    .ds-body b { color: var(--text); font-weight: 600; }
+    .ds-status { font-weight: 700; color: var(--text); }
+    .data-state.warn .ds-status { color: var(--danger); }
+    .ds-hint { font-size: .74rem; }
+    .ds-copy { justify-self: start; margin-top: 4px; }
+
     /* ---------- Buttons ---------- */
     .btn {
       border: 1px solid var(--line);
@@ -691,6 +709,7 @@
       .sidebar { padding: 10px; border-radius: 18px; }
       .side-head { margin-bottom: 8px; }
       .side-stats { display: none; }
+      .data-state { margin: 10px 0 0; }
       .side-tools { grid-template-columns: repeat(3, 1fr); margin-top: 10px; padding-top: 10px; }
       .side-tools .wide { grid-column: auto; }
       .side-tools .btn { min-height: 40px; padding: 6px 4px; }
@@ -810,7 +829,7 @@
           <h1>Tool Hub Schlüsselbund</h1>
           <div class="brand-sub">Logins, PINs und Passwörter für alle Tool-Hub-Tools</div>
         </div>
-        <span class="version" id="versionBadge">V2.6.0</span>
+        <span class="version" id="versionBadge">V2.7.0</span>
       </div>
       <div class="topbar-spacer"></div>
       <a class="btn sm quiet back-link" href="/" title="Zurück zum Tool Hub">← Tool Hub</a>
@@ -841,6 +860,7 @@
         </label>
         <div class="tags" id="projectTags"></div>
         <div class="side-stats" id="stats"></div>
+        <details class="data-state" id="dataState"></details>
         <div class="side-tools">
           <button class="btn sm" type="button" id="exportBtn"><svg><use href="#i-down"/></svg>Export</button>
           <label class="btn sm" for="importFile"><svg><use href="#i-up"/></svg>Import</label>
@@ -944,15 +964,17 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const APP = { name: 'Tool Hub Schlüsselbund', version: '2.6.0' };
+    const APP = { name: 'Tool Hub Schlüsselbund', version: '2.7.0' };
     const STORAGE_KEY = 'toolHubSchluesselbund.projects.v2';
     const ACTIVE_KEY = 'toolHubSchluesselbund.active.v2';
     const THEME_KEY = 'toolHubSchluesselbund.theme';
     const NOTICE_KEY = 'toolHubSchluesselbund.noticeHidden';
+    const META_KEY = 'toolHubSchluesselbund.meta.v1';
     const LEGACY_KEY = 'supabaseUserLocalManager.projects.v1';
     const LEGACY_ACTIVE_KEY = 'supabaseUserLocalManager.activeProject.v1';
 
     let projects = [];
+    let meta = {};               // Datenstand: Herkunft, Import/Export, lokale Änderungen
     let activeProjectId = '';
     let filter = 'all';          // all | users | pins
     let searchAll = false;
@@ -1034,6 +1056,48 @@
       return iso ? new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     }
 
+    // ---------- Datenstand / Prüfcode ----------
+    // Prüfcode = Hash über den kompletten Inhalt (unabhängig von der Reihenfolge).
+    // Gleicher Code auf zwei Geräten = exakt gleicher Datenstand.
+    function cyrb53(str, seed = 0) {
+      let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+    }
+
+    // Nur Inhalte zählen (keine internen IDs/Zeitstempel), damit gleiche Daten überall denselben Code ergeben.
+    function fingerprint(list = projects) {
+      if (!list.length) return '';
+      const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+      const canon = list.map(p => [
+        p.name, p.url, p.notes,
+        p.users.map(u => [u.email, u.password, u.role, u.notes]).sort((a, b) => cmp(JSON.stringify(a), JSON.stringify(b))),
+        p.accesses.map(a => [a.role, a.secret, a.description]).sort((a, b) => cmp(JSON.stringify(a), JSON.stringify(b))),
+      ]).map(x => JSON.stringify(x)).sort(cmp);
+      const hex = cyrb53(canon.join('\n')).toString(16).toUpperCase().padStart(14, '0').slice(-8);
+      return hex.slice(0, 4) + '-' + hex.slice(4);
+    }
+
+    function loadMeta() {
+      try { meta = JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch { meta = {}; }
+    }
+    function saveMeta() {
+      try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
+    }
+    function markLocalChange() {
+      meta.localChanges = (meta.localChanges || 0) + 1;
+      meta.lastLocalChangeAt = nowStamp();
+      if (!meta.source) meta.source = 'local';
+      saveMeta();
+    }
+    const fmtShort = (iso) => iso ? new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+
     // ---------- Datenmodell ----------
     function normalizeUser(u = {}) {
       return {
@@ -1095,6 +1159,7 @@
     }
 
     function load() {
+      loadMeta();
       let raw = localStorage.getItem(STORAGE_KEY);
       let migrated = false;
       if (!raw) {
@@ -1119,7 +1184,12 @@
       ensureActive();
     }
 
-    function save() { persist(); render(); }
+    // kind: 'edit' (lokale Änderung) | 'silent' (Import/Löschen setzen den Datenstand selbst)
+    function save(kind = 'edit') {
+      if (kind === 'edit') markLocalChange();
+      persist();
+      render();
+    }
 
     function ensureActive() {
       if (activeProjectId && !projects.some(p => p.id === activeProjectId)) activeProjectId = '';
@@ -1152,6 +1222,7 @@
       renderTags();
       renderMain();
       renderStats();
+      renderDataState();
     }
 
     function renderStats() {
@@ -1160,6 +1231,47 @@
       $('stats').textContent = projects.length
         ? `${projects.length} ${projects.length === 1 ? 'Projekt' : 'Projekte'}, ${u} Benutzer, ${a} ${a === 1 ? 'Zugang' : 'Zugänge'} ohne Benutzer`
         : '';
+    }
+
+    function renderDataState() {
+      const el = $('dataState');
+      const code = fingerprint();
+      const wasOpen = el.open;
+      if (!projects.length) {
+        el.className = 'data-state';
+        el.innerHTML = `<summary><span class="ds-dot"></span><span class="ds-title">Datenstand</span><span>leer</span></summary>
+          <div class="ds-body"><div>In diesem Browser sind keine Daten gespeichert. Importiere dein aktuelles Backup.</div></div>`;
+        el.open = wasOpen;
+        return;
+      }
+      const changes = meta.localChanges || 0;
+      const lastSafe = [meta.lastExportAt, meta.importedAt].filter(Boolean).sort().pop() || '';
+      const unsaved = changes > 0 && (!lastSafe || (meta.lastLocalChangeAt || '') > lastSafe);
+      const rows = [];
+      if (meta.source === 'import') {
+        rows.push(`<div>Quelle: <b>Backup vom ${fmtShort(meta.backupExportedAt)}</b>${meta.backupFile ? `<br><span class="ds-hint">${esc(meta.backupFile)}</span>` : ''}</div>`);
+        rows.push(`<div>Importiert: <b>${fmtShort(meta.importedAt)}</b>${meta.importMode === 'append' ? ' (hinzugefügt)' : ''}</div>`);
+      } else if (meta.source === 'local') {
+        rows.push(`<div>Quelle: <b>in diesem Browser angelegt</b></div>`);
+      } else {
+        rows.push(`<div>Quelle: <b>unbekannt</b> <span class="ds-hint">(vor V2.7.0 geladen)</span></div>`);
+      }
+      rows.push(changes
+        ? `<div>Lokale Änderungen: <b>${changes}</b>, zuletzt ${fmtShort(meta.lastLocalChangeAt)}</div>`
+        : `<div>Seit ${meta.source === 'import' ? 'dem Import' : 'Beginn der Aufzeichnung'} <b>unverändert</b></div>`);
+      rows.push(`<div>Letzter Export hier: <b>${fmtShort(meta.lastExportAt)}</b></div>`);
+      const status = unsaved
+        ? 'Nicht gesicherte Änderungen. Bitte exportieren.'
+        : (meta.source ? 'Entspricht dem letzten Backup.' : '');
+      el.className = 'data-state ' + (unsaved ? 'warn' : (meta.source ? 'ok' : ''));
+      el.innerHTML = `<summary title="Datenstand dieses Browsers"><span class="ds-dot"></span><span class="ds-title">Datenstand</span><span class="ds-code">${code}</span></summary>
+        <div class="ds-body">
+          ${status ? `<div class="ds-status">${status}</div>` : ''}
+          ${rows.join('')}
+          <div class="ds-hint">Prüfcode <b class="ds-code">${code}</b>: Zeigen zwei Geräte denselben Code, haben sie exakt denselben Stand.</div>
+          <button class="btn sm quiet ds-copy" type="button" data-ds-copy>${icon('copy')}Datenstand kopieren</button>
+        </div>`;
+      el.open = wasOpen;
     }
 
     // Mobil: Projektauswahl als Liste (öffnet die Auswahl des Handys)
@@ -1634,14 +1746,22 @@
 
     // ---------- Import / Export ----------
     function exportJson() {
-      const payload = { tool: APP.name, version: APP.version, exportedAt: nowStamp(), projects };
+      const exportedAt = nowStamp();
+      const code = fingerprint();
+      const payload = { tool: APP.name, version: APP.version, exportedAt, fingerprint: code, projects };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
       a.href = URL.createObjectURL(blob);
-      a.download = `tool-hub-schluesselbund-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `tool-hub-schluesselbund-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 500);
-      toast('Backup exportiert.');
+      meta.lastExportAt = exportedAt;
+      meta.lastExportFingerprint = code;
+      saveMeta();
+      renderDataState();
+      toast(`Backup exportiert · Prüfcode ${code}`);
     }
 
     function importJson(file) {
@@ -1649,11 +1769,29 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = parseImport(JSON.parse(reader.result));
+          const parsed = JSON.parse(reader.result);
+          const imported = parseImport(parsed);
           if (!imported.length) throw new Error('leer');
+          const backupAt = (!Array.isArray(parsed) && parsed?.exportedAt) || '';
+          const backupCode = fingerprint(imported);
           let append = true;
-          if (projects.length) {
-            append = confirm(`${imported.length} ${imported.length === 1 ? 'Projekt' : 'Projekte'} gefunden.\n\nOK = zu den bestehenden hinzufügen\nAbbrechen = aktuelle Liste ersetzen`);
+          const hadProjects = projects.length > 0;
+          if (hadProjects) {
+            const current = fingerprint();
+            if (current === backupCode) {
+              meta = { ...meta, source: 'import', backupExportedAt: backupAt, backupFile: file.name, importedAt: nowStamp(), importMode: 'replace', localChanges: 0, lastLocalChangeAt: '' };
+              saveMeta();
+              renderDataState();
+              toast(`Bereits aktuell: Das Backup ist identisch (Prüfcode ${current}).`);
+              return;
+            }
+            const info = `Backup vom ${fmtShort(backupAt)} · Prüfcode ${backupCode}\nAktuell hier: Prüfcode ${current}`;
+            const newerLocal = backupAt && meta.lastLocalChangeAt && meta.lastLocalChangeAt > backupAt;
+            const olderBackup = backupAt && meta.backupExportedAt && backupAt < meta.backupExportedAt;
+            const warn = newerLocal
+              ? `\n\n⚠ Achtung: Hier gibt es Änderungen (zuletzt ${fmtShort(meta.lastLocalChangeAt)}), die NEUER sind als dieses Backup. Beim Ersetzen gehen sie verloren.`
+              : olderBackup ? `\n\n⚠ Achtung: Dieses Backup ist ÄLTER als das zuletzt hier importierte (${fmtShort(meta.backupExportedAt)}).` : '';
+            append = confirm(`${imported.length} ${imported.length === 1 ? 'Projekt' : 'Projekte'} gefunden.\n${info}${warn}\n\nOK = zu den bestehenden hinzufügen\nAbbrechen = aktuelle Liste ersetzen`);
           }
           if (append) {
             const ids = new Set(projects.map(p => p.id));
@@ -1662,9 +1800,17 @@
           } else {
             projects = imported;
           }
+          if (append && hadProjects) {
+            // Zusammengeführt: Stand entspricht keinem Backup mehr
+            meta = { ...meta, source: 'import', backupExportedAt: backupAt, backupFile: file.name, importedAt: nowStamp(), importMode: 'append' };
+            markLocalChange();
+          } else {
+            meta = { ...meta, source: 'import', backupExportedAt: backupAt, backupFile: file.name, importedAt: nowStamp(), importMode: 'replace', localChanges: 0, lastLocalChangeAt: '' };
+            saveMeta();
+          }
           activeProjectId = '';
-          save();
-          toast(`${imported.length} ${imported.length === 1 ? 'Projekt' : 'Projekte'} importiert.`);
+          save('silent');
+          toast(`${imported.length} ${imported.length === 1 ? 'Projekt' : 'Projekte'} importiert · Prüfcode ${fingerprint()}`);
         } catch {
           toast('Import fehlgeschlagen. Die Datei ist kein gültiges Backup.');
         } finally {
@@ -1685,13 +1831,28 @@
     $('newProjectBtn').addEventListener('click', () => openProjectDialog());
     $('exportBtn').addEventListener('click', () => projects.length ? exportJson() : toast('Es gibt noch nichts zu exportieren.'));
     $('importFile').addEventListener('change', e => importJson(e.target.files[0]));
+    $('dataState').addEventListener('click', e => {
+      if (!e.target.closest('[data-ds-copy]')) return;
+      const lines = [
+        `${APP.name} V${APP.version} – Datenstand`,
+        `Prüfcode: ${fingerprint() || '-'}`,
+        `Quelle: ${meta.source === 'import' ? 'Backup vom ' + fmtShort(meta.backupExportedAt) + (meta.backupFile ? ' (' + meta.backupFile + ')' : '') : meta.source === 'local' ? 'lokal angelegt' : 'unbekannt'}`,
+        `Importiert: ${fmtShort(meta.importedAt)}`,
+        `Lokale Änderungen: ${meta.localChanges || 0}${meta.lastLocalChangeAt ? ', zuletzt ' + fmtShort(meta.lastLocalChangeAt) : ''}`,
+        `Letzter Export: ${fmtShort(meta.lastExportAt)}`,
+        `Gerät: ${navigator.userAgent}`,
+      ];
+      copyText(lines.join('\n'), 'Datenstand kopiert.');
+    });
 
     $('clearBtn').addEventListener('click', () => {
       if (!projects.length) return toast('Es gibt nichts zu löschen.');
       if (!confirm('Wirklich ALLE Projekte, Benutzer, PINs und Passwörter aus diesem Browser löschen?\n\nTipp: Vorher ein Backup exportieren.')) return;
       projects = [];
       visible.clear();
-      save();
+      meta = { lastExportAt: meta.lastExportAt || '' };
+      saveMeta();
+      save('silent');
       toast('Alles gelöscht.');
     });
 
