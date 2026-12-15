@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-15",
+    "tool": "Kingdom Hall Cleaning Planner",
+    "text": "Updated to V2.4.3",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "2.4.3",
+    "key": "theocratic/kh-cleaning-planner"
+  },
+  {
     "date": "2026-12-14",
     "tool": "Volunteers List",
     "text": "Updated",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": null,
     "key": "theocratic/ptc-organizer"
-  },
-  {
-    "date": "2026-10-25",
-    "tool": "Attendant Tool",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/attendant-tool"
   }
 ]
