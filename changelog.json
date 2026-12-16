@@ -1,8 +1,18 @@
 [
   {
     "date": "2026-12-15",
+    "tool": "Cleaning Plan Generator | kaffeetrinker80",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": null,
+    "key": "theocratic/kh-cleaning-generator"
+  },
+  {
+    "date": "2026-12-15",
     "tool": "Kingdom Hall Cleaning Planner",
-    "text": "Updated to V2.4.3",
+    "text": "Updated",
     "type": "update",
     "category": "theocratic",
     "auto": true,
@@ -788,15 +798,5 @@
     "auto": true,
     "version": null,
     "key": "nova/fahrtenbuch"
-  },
-  {
-    "date": "2026-10-26",
-    "tool": "PTC Organizer – Master Data",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/ptc-organizer"
   }
 ]
