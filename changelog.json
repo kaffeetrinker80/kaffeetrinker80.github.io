@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-20",
+    "tool": "KRS Winterdienst",
+    "text": "Updated to V1.1.0",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "1.1.0",
+    "key": "theocratic/kh-winterservice"
+  },
+  {
     "date": "2026-12-19",
     "tool": "Faktura – Angebot &amp;amp; Rechnung",
     "text": "Updated to V1.9.1",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "1.0.9",
     "key": "theocratic/kh-winterservice"
-  },
-  {
-    "date": "2026-10-28",
-    "tool": "Fahrtenwerk · Dein Fahrtenbuch",
-    "text": "Updated to V0.5.1",
-    "type": "update",
-    "category": "nova",
-    "auto": true,
-    "version": "0.5.1",
-    "key": "nova/fahrtenbuch"
   }
 ]
