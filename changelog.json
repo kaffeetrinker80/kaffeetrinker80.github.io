@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-21",
+    "tool": "NOVA - Probenahmeplan · Protokoll-Generator",
+    "text": "Updated to V1.5.6",
+    "type": "update",
+    "category": "nova",
+    "auto": true,
+    "version": "1.5.6",
+    "key": "nova/probenahmeprotokoll"
+  },
+  {
     "date": "2026-12-20",
     "tool": "KRS Winterdienst",
     "text": "Updated to V1.1.0",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": null,
     "key": "private/iconset-studio"
-  },
-  {
-    "date": "2026-10-30",
-    "tool": "Fahrtenwerk · Dein Fahrtenbuch",
-    "text": "Updated to V0.7.3",
-    "type": "update",
-    "category": "nova",
-    "auto": true,
-    "version": "0.7.3",
-    "key": "nova/fahrtenbuch"
   }
 ]
