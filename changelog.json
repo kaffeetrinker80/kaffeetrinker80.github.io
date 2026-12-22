@@ -10,6 +10,16 @@
     "key": "nova/probenahmeprotokoll"
   },
   {
+    "date": "2026-12-21",
+    "tool": "Cleaning Plan Generator | kaffeetrinker80",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": null,
+    "key": "theocratic/kh-cleaning-generator"
+  },
+  {
     "date": "2026-12-20",
     "tool": "KRS Winterdienst",
     "text": "Updated to V1.1.0",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "2.9.1",
     "key": "theocratic/ptc-tool"
-  },
-  {
-    "date": "2026-10-30",
-    "tool": "Iconset Studio",
-    "text": "Updated",
-    "type": "update",
-    "category": "projects",
-    "auto": true,
-    "version": null,
-    "key": "private/iconset-studio"
   }
 ]
