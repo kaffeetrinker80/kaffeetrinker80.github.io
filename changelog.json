@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-30",
+    "tool": "Audio Patchbay — Format &amp;amp; Transcription Deck",
+    "text": "Updated to V2.3.1",
+    "type": "update",
+    "category": "projects",
+    "auto": true,
+    "version": "2.3.1",
+    "key": "private/patchbay"
+  },
+  {
     "date": "2026-12-29",
     "tool": "Field Service Group Designer",
     "text": "Released V1.0.0",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "1.41",
     "key": "theocratic/attendance-counting"
-  },
-  {
-    "date": "2026-10-31",
-    "tool": "Congregation Volunteers",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/congregation-volunteers"
   }
 ]
