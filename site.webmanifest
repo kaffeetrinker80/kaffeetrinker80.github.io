@@ -7,8 +7,8 @@
   "scope": "/index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#bfbebe",
-  "theme_color": "#313131",
+  "background_color": "#12151a",
+  "theme_color": "#12151a",
   "icons": [
     {
       "src": "android-chrome-192x192.png",
