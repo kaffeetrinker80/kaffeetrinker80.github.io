@@ -580,6 +580,10 @@
 
     @media (min-width: 768px) {
       .hero h1 { font-size: 4rem; }
+      /* Ab Tablet/PC: Logo links neben dem Titel, Kopfbereich bleibt flach */
+      .hero-brand { display: flex; align-items: center; justify-content: center; gap: 28px; }
+      .hero-brand .hero-logo { width: 136px; margin: 0; flex: none; }
+      .hero-text { text-align: left; }
       .philosophy-grid { grid-template-columns: repeat(3, 1fr); }
       .notices { grid-template-columns: 1fr 1fr; }
       .grid { grid-template-columns: repeat(3, 1fr); }
@@ -589,15 +593,6 @@
     /* ===================================================================
        SMOOTHNESS LAYER  (analog zur Theocratic-Landing, erweitert)
        =================================================================== */
-
-    /* 1) Lesefortschritt oben */
-    .scroll-progress {
-      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
-      transform: scaleX(0); transform-origin: 0 50%;
-      background: linear-gradient(90deg, var(--theocratic), var(--work), var(--projects), var(--nova));
-      z-index: 10001; pointer-events: none;
-      will-change: transform;
-    }
 
     /* 2) Reveal beim Scrollen – ersetzt starre Load-Delays unterhalb des Folds */
     .reveal {
@@ -685,8 +680,6 @@
   </style>
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress"></div>
-
   <div class="container">
 
     <section class="hero animate-in delay-1">
@@ -719,6 +712,7 @@
           <a href="#changelog" class="dropdown-secondary">🕘 Changelog</a>
         </nav>
       </header>
+      <div class="hero-brand">
       <svg class="hero-logo" viewBox="9 18 82 87" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <mask id="heroLogo80" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
           <rect width="100" height="100" fill="#fff"/>
@@ -730,9 +724,12 @@
         </g>
         <g class="code" stroke-width="6"><path d="M35 24L23 35L35 46"/><path d="M65 24L77 35L65 46"/><path class="steam" d="M54 25C58 33 42 39 46 48"/></g>
       </svg>
-      <h1>Tool Hub</h1>
-      <div class="hero-byline">by kaffeetrinker80</div>
-      <div class="hero-hobby">Coffee-powered hobby developer</div>
+      <div class="hero-text">
+        <h1>Tool Hub</h1>
+        <div class="hero-byline">by kaffeetrinker80</div>
+        <div class="hero-hobby">Coffee-powered hobby developer</div>
+      </div>
+      </div>
       <div class="hero-actions">
         <a class="btn-primary" href="#categories">Explore Categories</a>
         <button class="btn-quick-jump" id="toolJumpBtn" type="button" aria-haspopup="dialog" aria-controls="toolJumpModal">
@@ -1119,16 +1116,12 @@
       revealTargets.forEach(el => io.observe(el));
     }
 
-    // --- Smoothness: Lesefortschritt + Scroll-to-top (ein rAF-Loop) ---
+    // --- Smoothness: Scroll-to-top-Button (rAF-Loop) ---
     const scrollTopBtn = document.getElementById("scrollTopBtn");
-    const progressBar = document.getElementById("scrollProgress");
     let ticking = false;
 
     function onScrollFrame() {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = height > 0 ? Math.min(scrollTop / height, 1) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
       scrollTopBtn.classList.toggle("visible", scrollTop > 400);
       ticking = false;
     }
