@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>kaffeetrinker80 | Tool Hub</title>
   
-  <meta name="description" content="Personal Tool Hub by kaffeetrinker80 – lightweight, browser-based single-file tools. Local-first, privacy by design.">
+  <meta name="description" content="Tool Hub by kaffeetrinker80 – lightweight, browser-based single-file tools. Local-first, privacy by design.">
 
   <!-- Favicons / App-Icons (alle absolut ab Root) -->
   <!-- favicon.svg wechselt automatisch mit Hell/Dunkel, favicon.ico ist die feste Reserve -->
@@ -20,7 +20,7 @@
 
   <!-- Link-Vorschau (WhatsApp, Telegram, Lesezeichen-Kacheln) -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="kaffeetrinker80 | Personal Tool Hub">
+  <meta property="og:title" content="kaffeetrinker80 | Tool Hub">
   <meta property="og:description" content="Lightweight, browser-based helpers. Local-first, privacy by design.">
   <meta property="og:url" content="https://kaffeetrinker80.github.io/">
   <meta property="og:image" content="https://kaffeetrinker80.github.io/og-image.png">
@@ -209,6 +209,16 @@
       }
     }
 
+    /* Logo: Code-Gesicht mit 80er-Tasse, der Dampf bewegt sich leicht */
+    .hero-logo { display: block; width: 104px; height: auto; margin: 0 auto 14px; color: var(--text); }
+    .hero-logo .code { stroke: var(--primary); }
+    .hero-logo .steam { animation: steam-drift 4s ease-in-out infinite alternate; }
+    @keyframes steam-drift {
+      from { transform: translateY(1.5px); opacity: .7; }
+      to   { transform: translateY(-1.5px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hero-logo .steam { animation: none; } }
+
     .hero h1 {
       margin: 0; font-size: 2.8rem; line-height: 1.1; font-weight: 700;
       background: linear-gradient(90deg, #fff, #aab4c3, #fff, #aab4c3, #fff);
@@ -322,7 +332,8 @@
     body.tool-jump-open { overflow: hidden; }
 
     @media (max-width: 560px) {
-      .hero { padding-top: 64px; }
+      .hero { padding-top: 32px; }
+      .hero-logo { width: 92px; }
       .topbar { top: 12px; right: 12px; }
       .hero-actions { flex-direction: column; }
       .hero-actions > * { width: min(100%, 290px); justify-content: center; }
@@ -708,7 +719,18 @@
           <a href="#changelog" class="dropdown-secondary">🕘 Changelog</a>
         </nav>
       </header>
-      <h1>Personal Tool Hub</h1>
+      <svg class="hero-logo" viewBox="9 18 82 87" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <mask id="heroLogo80" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+          <rect width="100" height="100" fill="#fff"/>
+          <g stroke="#000" stroke-width="5"><circle cx="33.5" cy="51.5" r="4.7"/><circle cx="33.5" cy="62.5" r="5.8"/><rect x="46" y="46.8" width="11" height="21.5" rx="5.5"/></g>
+        </mask>
+        <g transform="translate(5 21) rotate(-5 45 58)">
+          <path d="M22 38H68V60A18 18 0 0 1 50 78H40A18 18 0 0 1 22 60Z" fill="currentColor" stroke="currentColor" stroke-width="4" mask="url(#heroLogo80)"/>
+          <path d="M21 45H18A9 9 0 0 0 18 63H22" stroke="currentColor" stroke-width="7" stroke-linecap="butt"/>
+        </g>
+        <g class="code" stroke-width="6"><path d="M35 24L23 35L35 46"/><path d="M65 24L77 35L65 46"/><path class="steam" d="M54 25C58 33 42 39 46 48"/></g>
+      </svg>
+      <h1>Tool Hub</h1>
       <div class="hero-byline">by kaffeetrinker80</div>
       <div class="hero-hobby">Coffee-powered hobby developer</div>
       <div class="hero-actions">
