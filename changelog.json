@@ -1,5 +1,45 @@
 [
   {
+    "date": "2026-12-31",
+    "tool": "Volunteers List",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": null,
+    "key": "theocratic/congregation-volunteers"
+  },
+  {
+    "date": "2026-12-31",
+    "tool": "Field Service Group Designer",
+    "text": "Updated to V1.2.0",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "1.2.0",
+    "key": "theocratic/fsg-designer"
+  },
+  {
+    "date": "2026-12-31",
+    "tool": "Intermediate Cleaning Planner",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": null,
+    "key": "theocratic/intermediate-cleaning"
+  },
+  {
+    "date": "2026-12-31",
+    "tool": "Cleaning Plan Generator | kaffeetrinker80",
+    "text": "Updated to V2.7.2",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "2.7.2",
+    "key": "theocratic/kh-cleaning-generator"
+  },
+  {
     "date": "2026-12-30",
     "tool": "Audio Patchbay — Format &amp;amp; Transcription Deck",
     "text": "Updated to V2.3.1",
@@ -758,45 +798,5 @@
     "auto": true,
     "version": "1.3.1",
     "key": "nova/fahrtenbuchauswertung"
-  },
-  {
-    "date": "2026-11-02",
-    "tool": "KH Winter Service",
-    "text": "Updated to V0.16.4",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "0.16.4",
-    "key": "theocratic/kh-winterservice"
-  },
-  {
-    "date": "2026-11-02",
-    "tool": "Attendance Counting",
-    "text": "Updated to V1.44",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "1.44",
-    "key": "theocratic/attendance-counting"
-  },
-  {
-    "date": "2026-11-01",
-    "tool": "KH Winter Service",
-    "text": "Updated to V0.16.2",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "0.16.2",
-    "key": "theocratic/kh-winterservice"
-  },
-  {
-    "date": "2026-10-31",
-    "tool": "Attendance Counting",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "1.41",
-    "key": "theocratic/attendance-counting"
   }
 ]
