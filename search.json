@@ -10,6 +10,7 @@
   {"name":"Congregation Notes","group":"Theocratic","path":"/theocratic/congregation-notes/","aliases":"congregation notes notes congregation meeting notes elders organization"},
   {"name":"Congregation Volunteers","group":"Theocratic","path":"/theocratic/congregation-volunteers/","aliases":"congregation volunteers"},
   {"name":"Convention Organization Chart","group":"Theocratic","path":"/theocratic/convention-chart/","aliases":"convention regional convention rc org chart organization organigramm departments overseers kongress"},
+  {"name":"Field Service Group Designer","group":"Theocratic","path":"/theocratic/fsg-designer/","aliases":"fsg field service group groups dienstgruppe dienstgruppen predigtdienstgruppen nws aushang notice board"},
   {"name":"Intermediate Cleaning Planner","group":"Theocratic","path":"/theocratic/intermediate-cleaning/","aliases":"intermediate cleaning zwischenreinigung kingdom hall kh foyer toilets toiletten lobby dienstgruppe fsg russian russisch"},
   {"name":"KH Cleaning Generator","group":"Theocratic","path":"/theocratic/kh-cleaning-generator/","aliases":"kingdom hall kh cleaning generator annual yearly plan schedule aushang jahresplan export"},
   {"name":"KH Cleaning Planner","group":"Theocratic","path":"/theocratic/kh-cleaning-planner/","aliases":"kingdom hall kh cleaning planner"},
