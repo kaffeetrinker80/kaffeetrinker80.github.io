@@ -32,11 +32,11 @@
   {
     "date": "2027-01-01",
     "tool": "Fahrtenbuch-Auswertung",
-    "text": "Updated to V1.4.1",
+    "text": "Updated to V1.5.0",
     "type": "update",
     "category": "nova",
     "auto": true,
-    "version": "1.4.1",
+    "version": "1.5.0",
     "key": "nova/fahrtenbuchauswertung"
   },
   {
