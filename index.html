@@ -588,15 +588,21 @@
       box-shadow: 0 20px 40px rgba(0,0,0,.8); text-align: left; font-size: .85rem; color: var(--muted);
     }
     .weather-pop[hidden] { display: none; }
-    .weather-pop strong { display: block; color: #fff; font-size: 1rem; font-weight: 600; }
-    .weather-pop a { color: inherit; }
-    .weather-acts { display: flex; gap: 8px; margin: 12px 0 10px; }
-    .weather-acts button {
-      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255,255,255,.04); color: var(--text); font: inherit; cursor: pointer; white-space: nowrap;
-    }
-    .weather-acts button:hover { border-color: rgba(255,255,255,.25); }
-    .weather-credit { font-size: .72rem; }
+    .weather-big { flex: none; width: 76px; height: 76px; padding: 6px; color: #dbe5f1; }
+    .weather-day { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+    .weather-day + .weather-day { border-top: 1px solid rgba(255,255,255,.05); }
+    .weather-day > svg { flex: none; color: #b7c4d4; }
+    .weather-day.is-sunny > svg { color: #ffd479; }
+    .weather-day-main { flex: 1; min-width: 0; }
+    .weather-day-main strong { display: block; color: #fff; font-weight: 600; }
+    .weather-temps { display: grid; grid-template-columns: repeat(2, 3.2em); text-align: right; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .weather-temps span { color: #8fa0b6; font-weight: 400; }
+    .weather-temps small { grid-column: auto; font-size: .7rem; font-weight: 400; color: var(--muted); }
+    .weather-foot { display: flex; align-items: center; gap: 8px; }
+    .weather-foot .clock-sub { flex: 1; font-size: .76rem; }
+    .weather-foot a { color: inherit; }
+    .weather-foot button { min-height: 40px; padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.04); white-space: nowrap; }
+    .weather-foot button:hover { border-color: rgba(255,255,255,.28); }
 
     /* Uhr: nur am PC, links neben dem Wetter. Fenster mit Favoriten, Umrechner und Timer */
     .clock-btn { display: none; }
@@ -997,6 +1003,20 @@
     </footer>
   </div>
 
+  <!-- Wetter-Fenster (Stil wie das Uhr-Fenster) -->
+  <dialog class="clock-dlg" id="weatherDlg" aria-label="Weather for the next 3 days">
+    <div class="clock-home">
+      <svg class="weather-big" id="weatherBig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      <div class="clock-home-text"><div class="clock-big" id="weatherNow"></div><div class="clock-sub" id="weatherText"></div></div>
+      <button class="clock-x" id="weatherClose" type="button" aria-label="Close">×</button>
+    </div>
+    <section id="weatherDays"></section>
+    <section class="weather-foot">
+      <div class="clock-sub"><span id="weatherInfo" role="status"></span><br>Data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
+      <button type="button" id="weatherUpdate">Update</button><button type="button" id="weatherOff">Turn off</button>
+    </section>
+  </dialog>
+
   <!-- Uhr-Fenster -->
   <dialog class="clock-dlg" id="clockDlg" aria-label="World clock and timer">
     <div class="clock-home">
@@ -1260,6 +1280,7 @@
       const KEY = "hub-weather", FRESH = 30 * 60 * 1000;
       const btn = document.getElementById("weatherBtn"), icon = document.getElementById("weatherIcon");
       const temp = document.getElementById("weatherTemp"), pop = document.getElementById("weatherPop");
+      const el = id => document.getElementById(id), dlg = el("weatherDlg");
       const wide = window.matchMedia("(min-width: 1024px)");
       const CLOUD = y => `<path d="M7 ${y}h10a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.1 ${y - 7.6} 3.8 3.8 0 0 0 7 ${y}z"/>`;
       const MOON = '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>';
@@ -1291,7 +1312,7 @@
       try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
-      const setPop = open => { pop.hidden = !open; if (btn.classList.contains("is-off")) btn.removeAttribute("aria-expanded"); else btn.setAttribute("aria-expanded", open); };
+      const setPop = open => { pop.hidden = !open; };
       const label = t => { btn.title = t; btn.setAttribute("aria-label", t); };
       function showOff(msg) {
         btn.classList.add("is-off");
@@ -1299,25 +1320,33 @@
         label("Show local weather (sends your approximate location to Open-Meteo)");
         pop.textContent = msg || ""; setPop(!!msg);
       }
-      function showWeather() {
-        const [name, text] = describe(state.code, state.day), deg = Math.round(state.t) + 0;
-        const open = !pop.hidden && !btn.classList.contains("is-off");
-        btn.classList.remove("is-off");
+      const svg = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+      const round = t => Math.round(t) + 0;
+      function showWeather(msg) {
+        const [name, text] = describe(state.code, state.day), deg = round(state.t);
+        btn.classList.remove("is-off"); setPop(false);
         icon.innerHTML = ICONS[name]; temp.textContent = `${deg}°`;
-        label(`${text}, ${deg} °C`);
-        const time = new Date(state.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-        pop.innerHTML = `<strong>${text}, ${deg} °C</strong>Updated ${time}
-          <div class="weather-acts"><button type="button" data-w="update">Update</button><button type="button" data-w="off">Turn off</button></div>
-          <span class="weather-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>`;
-        setPop(open);
+        label(`${text}, ${deg} °C. Show forecast`);
+        el("weatherBig").innerHTML = ICONS[name]; el("weatherNow").textContent = `${deg} °C`; el("weatherText").textContent = text;
+        el("weatherInfo").textContent = msg || "Updated " + new Date(state.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+        el("weatherDays").innerHTML = (state.days || []).filter(x => x.date >= today).map((x, i) => {
+          const [ic, tx] = describe(x.code, true);
+          const day = x.date === today ? "Today" : new Date(x.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long" });
+          return `<div class="weather-day${ic === "sun" || ic === "partDay" ? " is-sunny" : ""}">${svg(ic, 30)}
+            <div class="weather-day-main"><strong>${day}</strong><span class="clock-sub">${tx}${x.rain == null ? "" : `, precipitation ${Math.round(x.rain)}%`}</span></div>
+            <div class="weather-temps">${i ? "" : "<small>High</small><small>Low</small>"}<b>${round(x.max)}°</b><span>${round(x.min)}°</span></div></div>`;
+        }).join("");
+        el("weatherDays").hidden = !el("weatherDays").innerHTML;
       }
       async function load() {
         const at = state.lat + "," + state.lon;
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,weather_code,is_day`);
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=auto`);
         if (!r.ok) throw new Error("HTTP " + r.status);
-        const c = (await r.json()).current;
+        const j = await r.json(), c = j.current, y = j.daily;
         if (at !== state.lat + "," + state.lon) return; // inzwischen ausgeschaltet
-        Object.assign(state, { t: c.temperature_2m, code: c.weather_code, day: !!c.is_day, at: Date.now() });
+        Object.assign(state, { t: c.temperature_2m, code: c.weather_code, day: !!c.is_day, at: Date.now(),
+          days: y.time.map((date, i) => ({ date, code: y.weather_code[i], max: y.temperature_2m_max[i], min: y.temperature_2m_min[i], rain: y.precipitation_probability_max?.[i] })) });
         save(); showWeather();
       }
       const locate = () => new Promise((ok, no) => navigator.geolocation
@@ -1327,30 +1356,30 @@
         if (btn.disabled) return;
         btn.disabled = true;
         if (!state.at) { pop.textContent = "Loading…"; pop.hidden = false; }
-        else pop.querySelector('[data-w="update"]').textContent = "Loading…";
+        else el("weatherInfo").textContent = "Loading…";
         try {
           const p = await locate();
           state.lat = p.coords.latitude.toFixed(1); state.lon = p.coords.longitude.toFixed(1);
           await load();
         } catch (e) {
           const msg = e.code === 1 ? "Location is blocked in the browser." : "Weather is not available right now.";
-          if (state.at) { showWeather(); pop.querySelector("strong").textContent = msg; }
+          if (state.at) showWeather(msg);
           else { state = {}; showOff(msg); }
         } finally { btn.disabled = false; }
       }
-      btn.addEventListener("click", () => { if (state.at) setPop(pop.hidden); else update(); });
-      pop.addEventListener("click", e => {
-        const a = e.target.closest("[data-w]")?.dataset.w;
-        if (a === "update") update();
-        if (a === "off") { state = {}; try { localStorage.removeItem(KEY); } catch (err) {} showOff(); btn.focus(); }
-      });
+      btn.addEventListener("click", () => { if (state.at) { showWeather(); dlg.showModal(); refresh(); } else update(); });
+      el("weatherUpdate").onclick = update;
+      el("weatherOff").onclick = () => { state = {}; try { localStorage.removeItem(KEY); } catch (e) {} dlg.close(); showOff(); };
+      el("weatherClose").onclick = () => dlg.close();
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", () => btn.focus());
       // true (Capture): greift auch beim Burger-Knopf, der den Klick sonst abfängt
       document.addEventListener("click", e => { if (!e.composedPath().includes(document.getElementById("weather"))) setPop(false); }, true);
       document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { setPop(false); btn.focus(); } });
 
       function refresh() {
         if (!wide.matches || document.hidden || !state.lat) return;
-        if (!state.at || Date.now() - state.at > FRESH) load().catch(() => {
+        if (!state.at || !state.days || Date.now() - state.at > FRESH) load().catch(() => {
           // alte Werte nach 3 Stunden lieber ausblenden als falsch anzeigen
           if (!state.at || Date.now() - state.at > 6 * FRESH) { temp.textContent = "–"; label("Weather is not available right now"); }
         });
