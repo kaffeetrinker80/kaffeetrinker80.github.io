@@ -45,7 +45,8 @@
       --nova-glow: rgba(94, 234, 212, 0.12);
       --radius-xl: 28px;
       --radius-lg: 22px;
-      --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: 0.4s var(--ease-smooth); /* enthält schon die Dauer, nicht mit einer zweiten kombinieren */
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -87,7 +88,7 @@
       100% { box-shadow: 0 0 0 0 rgba(110, 168, 255, 0); transform: scale(1); }
     }
 
-    .animate-in { animation: fadeInUp 0.6s var(--transition-smooth) forwards; opacity: 0; }
+    .animate-in { animation: fadeInUp 0.6s var(--ease-smooth) forwards; opacity: 0; }
     .delay-1 { animation-delay: 0.1s; }
     .delay-2 { animation-delay: 0.2s; }
     .delay-3 { animation-delay: 0.3s; }
@@ -135,7 +136,7 @@
       border: 1px solid var(--border); border-radius: 16px; padding: 8px;
       display: flex; flex-direction: column; min-width: 220px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.8); opacity: 0; visibility: hidden;
-      transform: translateY(-10px); transition: all 0.4s var(--transition-smooth);
+      transform: translateY(-10px); transition: opacity .16s ease, transform .2s var(--ease-smooth), visibility .16s;
       z-index: 9999;
     }
     .dropdown-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
@@ -286,12 +287,12 @@
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s ease;
     }
-    .tool-jump-backdrop.open { opacity: 1; visibility: visible; }
+    .tool-jump-backdrop.open { opacity: 1; visibility: visible; transition: opacity .16s ease, visibility 0s; }
     .tool-jump-panel {
       width: min(680px, 100%); max-height: min(72vh, 650px); overflow: hidden;
       background: #171b21; border: 1px solid rgba(255,255,255,.12); border-radius: 22px;
       box-shadow: 0 28px 80px rgba(0,0,0,.55); transform: translateY(-12px) scale(.985);
-      transition: transform .24s var(--transition-smooth);
+      transition: transform .24s var(--ease-smooth);
     }
     .tool-jump-backdrop.open .tool-jump-panel { transform: translateY(0) scale(1); }
     .tool-search-wrap {
@@ -806,7 +807,7 @@
     .btn-card:hover::after { left: 140%; }
 
     /* 6) Changelog-Einträge sanft einblenden */
-    .changelog-item { animation: fadeInUp 0.5s var(--transition-smooth) both; }
+    .changelog-item { animation: fadeInUp 0.5s var(--ease-smooth) both; }
 
     /* 7) Fokus sichtbar halten (Tastatur / Screenreader) */
     a:focus-visible, button:focus-visible {
@@ -1241,7 +1242,7 @@
       toolJumpSearch.value = "";
       activeToolIndex = 0;
       renderToolResults();
-      requestAnimationFrame(() => toolJumpSearch.focus());
+      toolJumpSearch.focus(); // sofort, sonst bleibt am Handy die Tastatur zu
     }
 
     function closeToolJump() {
