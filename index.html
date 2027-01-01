@@ -565,12 +565,35 @@
     }
     .changelog-toggle:hover { text-decoration: underline; }
 
-    /* Wetter: nur am PC, im Kopfbereich links neben dem Burger-Menü */
-    .weather { display: none; position: relative; }
-    @media (min-width: 1024px) {
-      .topbar { display: flex; align-items: center; gap: 10px; }
-      .weather { display: block; }
+    /* Uhr und Wetter: am PC in einer Reihe mit dem Burger-Menü, darunter rechts untereinander */
+    .topbar { display: flex; align-items: center; gap: 10px; }
+    .weather { position: relative; }
+    .weather[hidden], .clock-btn[hidden] { display: none; }
+    @media (max-width: 1139px) {
+      .topbar { flex-direction: column; align-items: flex-end; gap: 7px; }
+      .topbar .burger-btn { order: -1; }
+      .topbar .clock-btn, .topbar .weather-btn { height: 36px; font-size: .85rem; border-radius: 11px; }
+      .topbar .clock-btn { padding: 0 10px; gap: 7px; }
+      .topbar .clock-left { padding-left: 7px; }
+      .topbar .clock-btn.is-done #clockTime { display: none; }
+      .topbar .clock-btn.is-done .clock-left { border: 0; padding: 0; }
+      .topbar .weather-btn { padding: 0 10px 0 8px; gap: 5px; }
+      .topbar .weather-btn.is-off { padding: 0; }
+      .topbar .weather-btn svg { width: 20px; height: 20px; }
     }
+    /* Ganz schmale Handys: laufender Timer ersetzt die Uhrzeit, sonst stößt er ans Logo */
+    @media (max-width: 380px) { .topbar .clock-btn.is-on #clockTime { display: none; } .topbar .clock-btn.is-on .clock-left { border: 0; padding: 0; } }
+    /* Schalter im Burger-Menü */
+    .dropdown-switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;
+      padding: 10px 16px; border: 0; border-radius: 10px; background: none; color: var(--text);
+      font: inherit; font-size: .95rem; cursor: pointer; text-align: left;
+    }
+    .dropdown-switch:hover { background: rgba(255,255,255,.05); }
+    .dropdown-switch i { flex: none; width: 36px; height: 21px; border-radius: 99px; background: #3a4453; position: relative; transition: background .25s; }
+    .dropdown-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #c3cedc; transition: transform .25s, background .25s; }
+    .dropdown-switch[aria-checked="true"] i { background: var(--primary); }
+    .dropdown-switch[aria-checked="true"] i::after { transform: translateX(15px); background: #102036; }
     .weather-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       min-width: 42px; height: 42px; padding: 0 13px 0 11px; border-radius: 12px;
@@ -595,6 +618,10 @@
     .weather-day.is-sunny > svg { color: #ffd479; }
     .weather-day-main { flex: 1; min-width: 0; }
     .weather-day-main strong { display: block; color: #fff; font-weight: 600; }
+    .weather-rain { white-space: nowrap; }
+    .weather-day .clock-sub { display: flex; flex-wrap: wrap; column-gap: 10px; }
+    @media (max-width: 480px) { .weather-day { gap: 10px; } .weather-temps { grid-template-columns: repeat(2, 2.5em); } }
+    .weather-rain svg { color: var(--primary); margin-right: 4px; vertical-align: -1px; }
     .weather-temps { display: grid; grid-template-columns: repeat(2, 3.2em); text-align: right; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
     .weather-temps span { color: #8fa0b6; font-weight: 400; }
     .weather-temps small { grid-column: auto; font-size: .7rem; font-weight: 400; color: var(--muted); }
@@ -604,11 +631,9 @@
     .weather-foot button { min-height: 40px; padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.04); white-space: nowrap; }
     .weather-foot button:hover { border-color: rgba(255,255,255,.28); }
 
-    /* Uhr: nur am PC, links neben dem Wetter. Fenster mit Favoriten, Umrechner und Timer */
-    .clock-btn { display: none; }
-    @media (min-width: 1024px) { .clock-btn { display: flex; } }
+    /* Uhr: Fenster mit Favoriten, Umrechner und Timer */
     .clock-btn {
-      align-items: center; gap: 10px; height: 42px; padding: 0 13px; border-radius: 12px;
+      display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 13px; border-radius: 12px;
       background: var(--bg-soft); border: 1px solid var(--border); color: #c3cedc;
       font: inherit; font-size: .95rem; font-variant-numeric: tabular-nums; cursor: pointer;
       transition: border-color .3s, color .3s;
@@ -616,6 +641,7 @@
     .clock-btn:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
     .clock-left { color: var(--nova); border-left: 1px solid var(--border); padding-left: 10px; }
     .clock-left:empty { display: none; }
+    .clock-btn.is-paused .clock-left { color: var(--muted); }
     .clock-btn.is-done { background: var(--nova); border-color: var(--nova); color: #0b2a26; font-weight: 600; }
     .clock-btn.is-done .clock-left { color: inherit; border-color: rgba(0,0,0,.25); }
 
@@ -663,6 +689,9 @@
     .clock-dlg input[type=range] { width: 100%; accent-color: var(--primary); margin: 2px 0 0; }
     .clock-timer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .clock-timer button { min-height: 40px; padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.04); }
+    @media (max-width: 480px) {
+      #clockRun { gap: 6px; } #clockRun button { padding: 8px 10px; font-size: .88rem; } .clock-run { font-size: 1.6rem; }
+    }
     .clock-timer button:hover { border-color: rgba(255,255,255,.28); }
     .clock-timer form { display: flex; gap: 8px; flex: 1; min-width: 130px; }
     .clock-timer .clock-in { min-width: 64px; }
@@ -800,9 +829,9 @@
         <rect class="hero-trace-path" id="heroTracePath" x="1" y="1" width="98" height="98" rx="28" pathLength="100" />
       </svg>
       <header class="topbar">
-        <!-- Uhr (nur PC) -->
+        <!-- Uhr -->
         <button class="clock-btn" id="clockBtn" type="button"><span id="clockTime"></span><span class="clock-left" id="clockLeft"></span></button>
-        <!-- Wetter (optional, nur PC): fragt erst nach Klick nach dem Standort -->
+        <!-- Wetter (optional): fragt erst nach Klick nach dem Standort -->
         <div class="weather" id="weather">
           <button class="weather-btn is-off" id="weatherBtn" type="button">
             <svg id="weatherIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
@@ -833,6 +862,9 @@
           </a>
           <div class="dropdown-divider"></div>
           <a href="#changelog" class="dropdown-secondary">🕘 Changelog</a>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-switch" id="swClock" role="switch" aria-checked="true">Clock<i></i></button>
+          <button type="button" class="dropdown-switch" id="swWeather" role="switch" aria-checked="true">Weather<i></i></button>
         </nav>
       </header>
       <div class="hero-brand">
@@ -1013,7 +1045,7 @@
     <section id="weatherDays"></section>
     <section class="weather-foot">
       <div class="clock-sub"><span id="weatherInfo" role="status"></span><br>Data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
-      <button type="button" id="weatherUpdate">Update</button><button type="button" id="weatherOff">Turn off</button>
+      <button type="button" id="weatherUpdate">Update</button>
     </section>
   </dialog>
 
@@ -1273,6 +1305,23 @@
           '<li class="changelog-item"><div class="changelog-body"><p class="changelog-meta">Changelog could not be loaded.</p></div></li>';
       });
 
+    // --- Uhr und Wetter ein-/ausblenden (gemerkt pro Browser) ---
+    const barPrefs = (() => {
+      const KEY = "hub-bar"; let p = {};
+      try { p = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+      return {
+        on: k => p[k] !== false,
+        bind(k, sw, target, onChange) {
+          const show = () => { target.hidden = !this.on(k); sw.setAttribute("aria-checked", this.on(k)); };
+          sw.addEventListener("click", () => {
+            p[k] = !this.on(k); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+            show(); onChange(p[k]);
+          });
+          show();
+        }
+      };
+    })();
+
     // --- Wetter ---
     // Ohne Klick passiert nichts. Nach Zustimmung geht nur der auf ca. 10 km gerundete
     // Standort an Open-Meteo; gemerkt wird er ausschließlich in diesem Browser.
@@ -1281,7 +1330,6 @@
       const btn = document.getElementById("weatherBtn"), icon = document.getElementById("weatherIcon");
       const temp = document.getElementById("weatherTemp"), pop = document.getElementById("weatherPop");
       const el = id => document.getElementById(id), dlg = el("weatherDlg");
-      const wide = window.matchMedia("(min-width: 1024px)");
       const CLOUD = y => `<path d="M7 ${y}h10a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.1 ${y - 7.6} 3.8 3.8 0 0 0 7 ${y}z"/>`;
       const MOON = '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>';
       const ICONS = {
@@ -1334,7 +1382,7 @@
           const [ic, tx] = describe(x.code, true);
           const day = x.date === today ? "Today" : new Date(x.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long" });
           return `<div class="weather-day${ic === "sun" || ic === "partDay" ? " is-sunny" : ""}">${svg(ic, 30)}
-            <div class="weather-day-main"><strong>${day}</strong><span class="clock-sub">${tx}${x.rain == null ? "" : `, precipitation ${Math.round(x.rain)}%`}</span></div>
+            <div class="weather-day-main"><strong>${day}</strong><span class="clock-sub">${tx}${x.rain == null ? "" : `<span class="weather-rain" title="Chance of precipitation"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Chance of precipitation"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>${Math.round(x.rain)}%</span>`}</span></div>
             <div class="weather-temps">${i ? "" : "<small>High</small><small>Low</small>"}<b>${round(x.max)}°</b><span>${round(x.min)}°</span></div></div>`;
         }).join("");
         el("weatherDays").hidden = !el("weatherDays").innerHTML;
@@ -1369,7 +1417,6 @@
       }
       btn.addEventListener("click", () => { if (state.at) { showWeather(); dlg.showModal(); refresh(); } else update(); });
       el("weatherUpdate").onclick = update;
-      el("weatherOff").onclick = () => { state = {}; try { localStorage.removeItem(KEY); } catch (e) {} dlg.close(); showOff(); };
       el("weatherClose").onclick = () => dlg.close();
       dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
       dlg.addEventListener("close", () => btn.focus());
@@ -1378,7 +1425,7 @@
       document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { setPop(false); btn.focus(); } });
 
       function refresh() {
-        if (!wide.matches || document.hidden || !state.lat) return;
+        if (!barPrefs.on("weather") || document.hidden || !state.lat) return;
         if (!state.at || !state.days || Date.now() - state.at > FRESH) load().catch(() => {
           // alte Werte nach 3 Stunden lieber ausblenden als falsch anzeigen
           if (!state.at || Date.now() - state.at > 6 * FRESH) { temp.textContent = "–"; label("Weather is not available right now"); }
@@ -1386,7 +1433,11 @@
       }
       if (state.at) showWeather(); else showOff();
       refresh();
-      wide.addEventListener("change", refresh);
+      // Ausschalten im Menü löscht auch den gemerkten Standort
+      barPrefs.bind("weather", document.getElementById("swWeather"), document.getElementById("weather"), on => {
+        if (!on) { state = {}; try { localStorage.removeItem(KEY); } catch (e) {} }
+        showOff();
+      });
       document.addEventListener("visibilitychange", refresh);
       setInterval(refresh, FRESH);
     })();
@@ -1578,8 +1629,8 @@ Africa/Accra|GH|Accra,Kumasi`;
 
       function tick() {
         const on = !!st.timer, done = isDone(), ms = left();
-        $("clockPick").hidden = on; $("clockRun").hidden = !on; btn.classList.toggle("is-done", done);
-        const txt = !on ? "" : done ? "Time’s up" : mmss(ms) + (st.timer.pause != null ? " paused" : "");
+        $("clockPick").hidden = on; $("clockRun").hidden = !on; btn.classList.toggle("is-on", on); btn.classList.toggle("is-done", done); btn.classList.toggle("is-paused", on && st.timer.pause != null);
+        const txt = !on ? "" : done ? "Time’s up" : mmss(ms);
         $("clockLeft").textContent = txt; $("clockRest").textContent = done ? "Time’s up" : on ? mmss(ms) : "";
         $("clockPause").hidden = done; $("clockPause").textContent = on && st.timer.pause != null ? "Resume" : "Pause";
         if (done) document.title = "⏰ Time’s up";
@@ -1600,6 +1651,8 @@ Africa/Accra|GH|Accra,Kumasi`;
       dlg.addEventListener("keydown", e => { if (e.key === "/") e.stopPropagation(); });
       // Timer, der schon länger als eine Stunde abgelaufen ist, stillschweigend verwerfen
       if (st.timer && st.timer.pause == null && left() < -60 * MIN) { delete st.timer; save(); }
+      // Ausschalten im Menü stoppt auch einen laufenden Timer, damit nichts unsichtbar klingelt
+      barPrefs.bind("clock", $("swClock"), btn, on => { if (!on && st.timer) stop(); });
       tick(); setInterval(tick, 1000); document.addEventListener("visibilitychange", tick);
     })();
 
