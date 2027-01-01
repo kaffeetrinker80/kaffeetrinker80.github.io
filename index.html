@@ -551,11 +551,45 @@
       text-transform: uppercase; letter-spacing: 0.03em;
     }
     .changelog-toggle {
-      display: block; margin: 12px auto 0; background: none; border: none;
-      color: var(--primary); font-size: 0.8rem; cursor: pointer; padding: 4px 8px;
-      font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; margin: -6px -8px -6px 0;
+      background: none; border: none; color: var(--primary); font-size: 0.8rem;
+      cursor: pointer; padding: 8px; font-family: inherit;
+    }
+    .changelog-toggle svg { transition: transform 0.3s ease; }
+    .changelog-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    /* Ausgeklappt: festes Fenster, die Liste scrollt darin */
+    .changelog-list.is-open {
+      max-height: min(420px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+      margin-right: -10px; padding-right: 10px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;
     }
     .changelog-toggle:hover { text-decoration: underline; }
+
+    /* Wetter: nur am PC im freien Rand rechts neben dem Inhalt */
+    .weather { display: none; }
+    @media (min-width: 1360px) {
+      .weather {
+        position: absolute; top: 46px; left: calc(50% + 562px); width: 92px;
+        display: flex; flex-direction: column; align-items: center; color: var(--muted);
+      }
+    }
+    .weather-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: none; border: 0; padding: 8px 10px; color: inherit; font: inherit;
+      cursor: pointer; opacity: .7; transition: opacity .3s ease, color .3s ease;
+    }
+    .weather-btn:hover, .weather-btn:focus-visible { opacity: 1; color: var(--text); }
+    .weather-btn.is-off { opacity: .35; }
+    .weather-btn.is-off:hover, .weather-btn.is-off:focus-visible { opacity: .9; }
+    .weather-temp { font-size: .95rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+    .weather-note { font-size: .68rem; text-align: center; line-height: 1.35; }
+    .weather-note a, .weather-note button {
+      color: inherit; background: none; border: 0; padding: 2px; font: inherit; cursor: pointer; text-decoration: none;
+    }
+    .weather-note a { opacity: .6; }
+    .weather-note button { opacity: 0; transition: opacity .3s ease; }
+    .weather:hover .weather-note button, .weather-note button:focus-visible { opacity: .8; }
+    .weather-note a:hover, .weather-note button:hover { opacity: 1; text-decoration: underline; }
 
     /* Scroll to top */
     .scroll-top-btn {
@@ -854,11 +888,14 @@
     <div class="changelog-box reveal" id="changelog">
       <div class="changelog-head">
         <h4>🕘 Changelog</h4>
+        <button class="changelog-toggle" id="changelogToggle" aria-expanded="false" aria-controls="changelogList" style="display:none;">
+          <span id="changelogToggleText">Show all</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
       </div>
       <ul class="changelog-list" id="changelogList">
         <li class="changelog-item"><div class="changelog-body"><p class="changelog-meta">Loading…</p></div></li>
       </ul>
-      <button class="changelog-toggle" id="changelogToggle" style="display:none;">Show all</button>
     </div>
 
     <div class="coffee-wrap reveal">
@@ -876,6 +913,15 @@
       </div>
     </footer>
   </div>
+
+  <!-- Wetter (optional, nur PC): fragt erst nach Klick nach dem Standort -->
+  <aside class="weather" id="weather" aria-label="Local weather">
+    <button class="weather-btn is-off" id="weatherBtn" type="button">
+      <svg id="weatherIcon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      <span class="weather-temp" id="weatherTemp"></span>
+    </button>
+    <div class="weather-note" id="weatherNote" role="status"></div>
+  </aside>
 
   <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -1078,25 +1124,118 @@
         });
 
         if (entries.length > CHANGELOG_VISIBLE_COUNT) {
-          toggle.style.display = "block";
-          toggle.textContent = `Show all (${entries.length})`;
-          toggle.addEventListener("click", () => {
-            const hidden = list.querySelectorAll(".is-hidden");
-            const expanding = hidden.length > 0;
-            list.querySelectorAll(".changelog-item").forEach(item => item.classList.remove("is-hidden"));
-            if (!expanding) {
-              list.querySelectorAll(".changelog-item").forEach((item, i) => {
-                if (i >= CHANGELOG_VISIBLE_COUNT) item.classList.add("is-hidden");
-              });
-            }
-            toggle.textContent = expanding ? "Show less" : `Show all (${entries.length})`;
-          });
+          const label = document.getElementById("changelogToggleText");
+          const setOpen = open => {
+            list.querySelectorAll(".changelog-item").forEach((item, i) =>
+              item.classList.toggle("is-hidden", !open && i >= CHANGELOG_VISIBLE_COUNT));
+            list.classList.toggle("is-open", open);
+            list.scrollTop = 0;
+            if (open) list.tabIndex = 0; else list.removeAttribute("tabindex");
+            toggle.setAttribute("aria-expanded", open);
+            label.textContent = open ? "Show less" : `Show all (${entries.length})`;
+          };
+          toggle.style.display = "";
+          setOpen(false);
+          toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
         }
       })
       .catch(() => {
         document.getElementById("changelogList").innerHTML =
           '<li class="changelog-item"><div class="changelog-body"><p class="changelog-meta">Changelog could not be loaded.</p></div></li>';
       });
+
+    // --- Wetter ---
+    // Ohne Klick passiert nichts. Nach Zustimmung geht nur der auf ca. 10 km gerundete
+    // Standort an Open-Meteo; gemerkt wird er ausschließlich in diesem Browser.
+    (() => {
+      const KEY = "hub-weather", FRESH = 30 * 60 * 1000;
+      const btn = document.getElementById("weatherBtn"), icon = document.getElementById("weatherIcon");
+      const temp = document.getElementById("weatherTemp"), note = document.getElementById("weatherNote");
+      const wide = window.matchMedia("(min-width: 1360px)");
+      const CLOUD = y => `<path d="M7 ${y}h10a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.1 ${y - 7.6} 3.8 3.8 0 0 0 7 ${y}z"/>`;
+      const MOON = '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>';
+      const ICONS = {
+        pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/>',
+        moon: MOON,
+        partDay: '<path d="M8 3v1.300M2.700 8.300H4M4.200 4.600l.9.9M11.800 4.600l-.9.9M5.200 10.600a3.400 3.400 0 1 1 5.800-3.500"/>' + CLOUD(20),
+        partNight: '<path d="M10.400 6.800A4 4 0 0 1 6 2.600a4.300 4.300 0 0 0-1.200 7.700"/>' + CLOUD(20),
+        cloud: CLOUD(18),
+        fog: CLOUD(15) + '<path d="M5 18h14M8 21h8"/>',
+        rain: CLOUD(15) + '<path d="m8.500 18-1 3M12.500 18l-1 3M16.500 18l-1 3"/>',
+        snow: CLOUD(15) + '<path d="M8 18.500v.01M12 18.500v.01M16 18.500v.01M10 21.300v.01M14 21.300v.01" stroke-width="2.200"/>',
+        storm: CLOUD(15) + '<path d="m12.500 16.500-2 3h3l-2 3"/>'
+      };
+      function describe(code, day) {
+        if (code <= 1) return [day ? "sun" : "moon", code ? "Mostly clear" : "Clear sky"];
+        if (code === 2) return [day ? "partDay" : "partNight", "Partly cloudy"];
+        if (code === 3) return ["cloud", "Overcast"];
+        if (code <= 48) return ["fog", "Fog"];
+        if (code === 56 || code === 57 || code === 66 || code === 67) return ["rain", "Freezing rain"];
+        if (code <= 57) return ["rain", "Drizzle"];
+        if (code <= 65) return ["rain", "Rain"];
+        if (code <= 77 || code === 85 || code === 86) return ["snow", "Snow"];
+        if (code <= 82) return ["rain", "Showers"];
+        return ["storm", "Thunderstorm"];
+      }
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+      function showOff(msg = "") {
+        btn.classList.add("is-off");
+        icon.innerHTML = ICONS.pin; temp.textContent = ""; note.textContent = msg;
+        btn.title = "Show local weather (sends your approximate location to Open-Meteo)";
+        btn.setAttribute("aria-label", btn.title);
+      }
+      function showWeather() {
+        const [name, text] = describe(state.code, state.day), deg = Math.round(state.t) + 0;
+        btn.classList.remove("is-off");
+        icon.innerHTML = ICONS[name]; temp.textContent = `${deg}°`;
+        btn.title = `${text}, ${deg} °C. Click to update.`;
+        btn.setAttribute("aria-label", btn.title);
+        note.innerHTML = '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><br><button type="button">Turn off</button>';
+        note.querySelector("button").onclick = () => { state = {}; try { localStorage.removeItem(KEY); } catch (e) {} showOff(); };
+      }
+      async function load() {
+        const at = state.lat + "," + state.lon;
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,weather_code,is_day`);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const c = (await r.json()).current;
+        if (at !== state.lat + "," + state.lon) return; // inzwischen ausgeschaltet
+        Object.assign(state, { t: c.temperature_2m, code: c.weather_code, day: !!c.is_day, at: Date.now() });
+        save(); showWeather();
+      }
+      const locate = () => new Promise((ok, no) => navigator.geolocation
+        ? navigator.geolocation.getCurrentPosition(ok, no, { maximumAge: 3600000, timeout: 12000 })
+        : no({ code: 2 }));
+      const fail = msg => { if (state.at) showWeather(); else showOff(msg); };
+
+      btn.addEventListener("click", async () => {
+        if (btn.disabled) return;
+        btn.disabled = true; if (!state.at) note.textContent = "Loading…";
+        try {
+          const p = await locate();
+          state.lat = p.coords.latitude.toFixed(1); state.lon = p.coords.longitude.toFixed(1);
+          await load();
+        } catch (e) {
+          fail(e.code === 1 ? "Location is blocked in the browser" : "Weather not available");
+        } finally { btn.disabled = false; }
+      });
+
+      function refresh() {
+        if (!wide.matches || document.hidden || !state.lat) return;
+        if (!state.at || Date.now() - state.at > FRESH) load().catch(() => {
+          // alte Werte nach 3 Stunden lieber ausblenden als falsch anzeigen
+          if (!state.at || Date.now() - state.at > 6 * FRESH) { temp.textContent = "–"; btn.title = "Weather not available. Click to retry."; btn.setAttribute("aria-label", btn.title); }
+        });
+      }
+      if (state.at) showWeather(); else showOff();
+      refresh();
+      wide.addEventListener("change", refresh);
+      document.addEventListener("visibilitychange", refresh);
+      setInterval(refresh, FRESH);
+    })();
 
     // --- Smoothness: Reveal on scroll ---
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
