@@ -10,6 +10,36 @@
     "key": "worktools/pdf-werkstatt"
   },
   {
+    "date": "2027-01-01",
+    "tool": "Klarbeleg – E-Rechnungen lesen &amp;amp; erstellen",
+    "text": "Released V1.0.0",
+    "type": "new",
+    "category": "work",
+    "auto": true,
+    "version": "1.0.0",
+    "key": "worktools/klarbeleg"
+  },
+  {
+    "date": "2027-01-01",
+    "tool": "PDF-Werkbank",
+    "text": "Released V1.0.1",
+    "type": "new",
+    "category": "work",
+    "auto": true,
+    "version": "1.0.1",
+    "key": "worktools/pdf-werkbank"
+  },
+  {
+    "date": "2027-01-01",
+    "tool": "Fahrtenbuch-Auswertung",
+    "text": "Updated to V1.4.1",
+    "type": "update",
+    "category": "nova",
+    "auto": true,
+    "version": "1.4.1",
+    "key": "nova/fahrtenbuchauswertung"
+  },
+  {
     "date": "2026-12-31",
     "tool": "Volunteers List",
     "text": "Updated",
@@ -768,35 +798,5 @@
     "auto": true,
     "version": null,
     "key": "theocratic/ptc-organizer"
-  },
-  {
-    "date": "2026-11-05",
-    "tool": "PTC Tool",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/ptc-tool"
-  },
-  {
-    "date": "2026-11-04",
-    "tool": "Fahrtenbuch-Auswertung",
-    "text": "Updated to V1.3.2",
-    "type": "update",
-    "category": "nova",
-    "auto": true,
-    "version": "1.3.2",
-    "key": "nova/fahrtenbuchauswertung"
-  },
-  {
-    "date": "2026-11-03",
-    "tool": "KH Winter Service",
-    "text": "Updated to V0.16.5",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": "0.16.5",
-    "key": "theocratic/kh-winterservice"
   }
 ]
