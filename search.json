@@ -20,6 +20,7 @@
   {"name":"Regional Convention A/V Planner","group":"Theocratic","path":"/theocratic/av-planner/","aliases":"regional convention rc av audio video planner"},
   {"name":"Regional Convention Volunteers","group":"Theocratic","path":"/theocratic/rc-volunteers-management/","aliases":"regional convention rc volunteers management"},
   {"name":"Team Captain Manager","group":"Theocratic","path":"/theocratic/tc-manager/","aliases":"team captain manager tc mergemaster whatsapp templates vcard contacts"},
+  {"name":"PDF-Werkbank","group":"Work","path":"/worktools/pdf-werkstatt/","aliases":"pdf werkbank werkstatt seiten sortieren zusammenfügen merge split teilen drehen löschen verkleinern komprimieren wasserzeichen stempel seitenzahlen jpg foto scan"},
   {"name":"Terminverwaltung Labor","group":"Work","path":"/worktools/terminverwaltung-labor/","aliases":"termin labor terminplanung kunden objekte"},
   {"name":"Thermische Desinfektion","group":"Work","path":"/worktools/spuelprotokoll/","aliases":"spülprotokoll spuelprotokoll thermisch desinfektion legionellen"},
   {"name":"Audio Patchbay","group":"Smart Essentials","path":"/private/patchbay/","aliases":"audio converter transkript patchbay"},
