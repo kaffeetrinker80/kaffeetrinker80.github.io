@@ -1,5 +1,15 @@
 [
   {
+    "date": "2027-01-01",
+    "tool": "PDF-Werkbank",
+    "text": "Released V1.0.1",
+    "type": "new",
+    "category": "work",
+    "auto": true,
+    "version": "1.0.1",
+    "key": "worktools/pdf-werkstatt"
+  },
+  {
     "date": "2026-12-31",
     "tool": "Volunteers List",
     "text": "Updated",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "0.16.5",
     "key": "theocratic/kh-winterservice"
-  },
-  {
-    "date": "2026-11-03",
-    "tool": "Fahrtenbuch-Auswertung",
-    "text": "Released V1.3.1",
-    "type": "new",
-    "category": "nova",
-    "auto": true,
-    "version": "1.3.1",
-    "key": "nova/fahrtenbuchauswertung"
   }
 ]
