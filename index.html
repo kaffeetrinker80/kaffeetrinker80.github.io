@@ -565,31 +565,38 @@
     }
     .changelog-toggle:hover { text-decoration: underline; }
 
-    /* Wetter: nur am PC im freien Rand rechts neben dem Inhalt */
-    .weather { display: none; }
-    @media (min-width: 1360px) {
-      .weather {
-        position: absolute; top: 46px; left: calc(50% + 562px); width: 92px;
-        display: flex; flex-direction: column; align-items: center; color: var(--muted);
-      }
+    /* Wetter: nur am PC, im Kopfbereich links neben dem Burger-Menü */
+    .weather { display: none; position: relative; }
+    @media (min-width: 1024px) {
+      .topbar { display: flex; align-items: center; gap: 10px; }
+      .weather { display: block; }
     }
     .weather-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      background: none; border: 0; padding: 8px 10px; color: inherit; font: inherit;
-      cursor: pointer; opacity: .7; transition: opacity .3s ease, color .3s ease;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-width: 42px; height: 42px; padding: 0 13px 0 11px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: #c3cedc;
+      font: inherit; font-size: .95rem; font-variant-numeric: tabular-nums;
+      cursor: pointer; transition: background .3s, border-color .3s, color .3s;
     }
-    .weather-btn:hover, .weather-btn:focus-visible { opacity: 1; color: var(--text); }
-    .weather-btn.is-off { opacity: .35; }
-    .weather-btn.is-off:hover, .weather-btn.is-off:focus-visible { opacity: .9; }
-    .weather-temp { font-size: .95rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-    .weather-note { font-size: .68rem; text-align: center; line-height: 1.35; }
-    .weather-note a, .weather-note button {
-      color: inherit; background: none; border: 0; padding: 2px; font: inherit; cursor: pointer; text-decoration: none;
+    .weather-btn:hover, .weather-btn[aria-expanded="true"] { border-color: rgba(255,255,255,.2); color: var(--text); }
+    .weather-btn.is-off { padding: 0; color: #66748a; }
+    .weather-btn.is-off:hover { color: var(--text); }
+    .weather-temp:empty { display: none; }
+    .weather-pop {
+      position: absolute; top: 52px; right: 0; min-width: 210px; padding: 14px 16px;
+      background: #1a1e24; border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.8); text-align: left; font-size: .85rem; color: var(--muted);
     }
-    .weather-note a { opacity: .6; }
-    .weather-note button { opacity: 0; transition: opacity .3s ease; }
-    .weather:hover .weather-note button, .weather-note button:focus-visible { opacity: .8; }
-    .weather-note a:hover, .weather-note button:hover { opacity: 1; text-decoration: underline; }
+    .weather-pop[hidden] { display: none; }
+    .weather-pop strong { display: block; color: #fff; font-size: 1rem; font-weight: 600; }
+    .weather-pop a { color: inherit; }
+    .weather-acts { display: flex; gap: 8px; margin: 12px 0 10px; }
+    .weather-acts button {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.04); color: var(--text); font: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .weather-acts button:hover { border-color: rgba(255,255,255,.25); }
+    .weather-credit { font-size: .72rem; }
 
     /* Scroll to top */
     .scroll-top-btn {
@@ -721,6 +728,14 @@
         <rect class="hero-trace-path" id="heroTracePath" x="1" y="1" width="98" height="98" rx="28" pathLength="100" />
       </svg>
       <header class="topbar">
+        <!-- Wetter (optional, nur PC): fragt erst nach Klick nach dem Standort -->
+        <div class="weather" id="weather">
+          <button class="weather-btn is-off" id="weatherBtn" type="button">
+            <svg id="weatherIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+            <span class="weather-temp" id="weatherTemp"></span>
+          </button>
+          <div class="weather-pop" id="weatherPop" role="status" hidden></div>
+        </div>
         <button class="burger-btn" id="burgerBtn" aria-label="Menu">
           <svg class="burger-icon" id="burgerIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line class="line" id="line1" x1="4" y1="6" x2="20" y2="6" style="transform-origin: 12px 12px;"></line>
@@ -913,15 +928,6 @@
       </div>
     </footer>
   </div>
-
-  <!-- Wetter (optional, nur PC): fragt erst nach Klick nach dem Standort -->
-  <aside class="weather" id="weather" aria-label="Local weather">
-    <button class="weather-btn is-off" id="weatherBtn" type="button">
-      <svg id="weatherIcon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
-      <span class="weather-temp" id="weatherTemp"></span>
-    </button>
-    <div class="weather-note" id="weatherNote" role="status"></div>
-  </aside>
 
   <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -1150,8 +1156,8 @@
     (() => {
       const KEY = "hub-weather", FRESH = 30 * 60 * 1000;
       const btn = document.getElementById("weatherBtn"), icon = document.getElementById("weatherIcon");
-      const temp = document.getElementById("weatherTemp"), note = document.getElementById("weatherNote");
-      const wide = window.matchMedia("(min-width: 1360px)");
+      const temp = document.getElementById("weatherTemp"), pop = document.getElementById("weatherPop");
+      const wide = window.matchMedia("(min-width: 1024px)");
       const CLOUD = y => `<path d="M7 ${y}h10a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.1 ${y - 7.6} 3.8 3.8 0 0 0 7 ${y}z"/>`;
       const MOON = '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>';
       const ICONS = {
@@ -1182,20 +1188,25 @@
       try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
-      function showOff(msg = "") {
+      const setPop = open => { pop.hidden = !open; if (btn.classList.contains("is-off")) btn.removeAttribute("aria-expanded"); else btn.setAttribute("aria-expanded", open); };
+      const label = t => { btn.title = t; btn.setAttribute("aria-label", t); };
+      function showOff(msg) {
         btn.classList.add("is-off");
-        icon.innerHTML = ICONS.pin; temp.textContent = ""; note.textContent = msg;
-        btn.title = "Show local weather (sends your approximate location to Open-Meteo)";
-        btn.setAttribute("aria-label", btn.title);
+        icon.innerHTML = ICONS.pin; temp.textContent = "";
+        label("Show local weather (sends your approximate location to Open-Meteo)");
+        pop.textContent = msg || ""; setPop(!!msg);
       }
       function showWeather() {
         const [name, text] = describe(state.code, state.day), deg = Math.round(state.t) + 0;
+        const open = !pop.hidden && !btn.classList.contains("is-off");
         btn.classList.remove("is-off");
         icon.innerHTML = ICONS[name]; temp.textContent = `${deg}°`;
-        btn.title = `${text}, ${deg} °C. Click to update.`;
-        btn.setAttribute("aria-label", btn.title);
-        note.innerHTML = '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><br><button type="button">Turn off</button>';
-        note.querySelector("button").onclick = () => { state = {}; try { localStorage.removeItem(KEY); } catch (e) {} showOff(); };
+        label(`${text}, ${deg} °C`);
+        const time = new Date(state.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        pop.innerHTML = `<strong>${text}, ${deg} °C</strong>Updated ${time}
+          <div class="weather-acts"><button type="button" data-w="update">Update</button><button type="button" data-w="off">Turn off</button></div>
+          <span class="weather-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>`;
+        setPop(open);
       }
       async function load() {
         const at = state.lat + "," + state.lon;
@@ -1209,25 +1220,36 @@
       const locate = () => new Promise((ok, no) => navigator.geolocation
         ? navigator.geolocation.getCurrentPosition(ok, no, { maximumAge: 3600000, timeout: 12000 })
         : no({ code: 2 }));
-      const fail = msg => { if (state.at) showWeather(); else showOff(msg); };
-
-      btn.addEventListener("click", async () => {
+      async function update() {
         if (btn.disabled) return;
-        btn.disabled = true; if (!state.at) note.textContent = "Loading…";
+        btn.disabled = true;
+        if (!state.at) { pop.textContent = "Loading…"; pop.hidden = false; }
+        else pop.querySelector('[data-w="update"]').textContent = "Loading…";
         try {
           const p = await locate();
           state.lat = p.coords.latitude.toFixed(1); state.lon = p.coords.longitude.toFixed(1);
           await load();
         } catch (e) {
-          fail(e.code === 1 ? "Location is blocked in the browser" : "Weather not available");
+          const msg = e.code === 1 ? "Location is blocked in the browser." : "Weather is not available right now.";
+          if (state.at) { showWeather(); pop.querySelector("strong").textContent = msg; }
+          else { state = {}; showOff(msg); }
         } finally { btn.disabled = false; }
+      }
+      btn.addEventListener("click", () => { if (state.at) setPop(pop.hidden); else update(); });
+      pop.addEventListener("click", e => {
+        const a = e.target.closest("[data-w]")?.dataset.w;
+        if (a === "update") update();
+        if (a === "off") { state = {}; try { localStorage.removeItem(KEY); } catch (err) {} showOff(); btn.focus(); }
       });
+      // true (Capture): greift auch beim Burger-Knopf, der den Klick sonst abfängt
+      document.addEventListener("click", e => { if (!e.composedPath().includes(document.getElementById("weather"))) setPop(false); }, true);
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { setPop(false); btn.focus(); } });
 
       function refresh() {
         if (!wide.matches || document.hidden || !state.lat) return;
         if (!state.at || Date.now() - state.at > FRESH) load().catch(() => {
           // alte Werte nach 3 Stunden lieber ausblenden als falsch anzeigen
-          if (!state.at || Date.now() - state.at > 6 * FRESH) { temp.textContent = "–"; btn.title = "Weather not available. Click to retry."; btn.setAttribute("aria-label", btn.title); }
+          if (!state.at || Date.now() - state.at > 6 * FRESH) { temp.textContent = "–"; label("Weather is not available right now"); }
         });
       }
       if (state.at) showWeather(); else showOff();
