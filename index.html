@@ -598,6 +598,72 @@
     .weather-acts button:hover { border-color: rgba(255,255,255,.25); }
     .weather-credit { font-size: .72rem; }
 
+    /* Uhr: nur am PC, links neben dem Wetter. Fenster mit Favoriten, Umrechner und Timer */
+    .clock-btn { display: none; }
+    @media (min-width: 1024px) { .clock-btn { display: flex; } }
+    .clock-btn {
+      align-items: center; gap: 10px; height: 42px; padding: 0 13px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: #c3cedc;
+      font: inherit; font-size: .95rem; font-variant-numeric: tabular-nums; cursor: pointer;
+      transition: border-color .3s, color .3s;
+    }
+    .clock-btn:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+    .clock-left { color: var(--nova); border-left: 1px solid var(--border); padding-left: 10px; }
+    .clock-left:empty { display: none; }
+    .clock-btn.is-done { background: var(--nova); border-color: var(--nova); color: #0b2a26; font-weight: 600; }
+    .clock-btn.is-done .clock-left { color: inherit; border-color: rgba(0,0,0,.25); }
+
+    .clock-dlg {
+      width: min(440px, calc(100vw - 24px)); max-height: min(86vh, 760px); margin: min(9vh, 80px) auto auto; padding: 0;
+      background: #171b21; color: var(--text); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px; box-shadow: 0 28px 80px rgba(0,0,0,.55); overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent;
+    }
+    .clock-dlg::backdrop { background: rgba(5,8,12,.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .clock-dlg button, .clock-dlg input { font: inherit; color: inherit; }
+    .clock-dlg button { cursor: pointer; }
+    .clock-dlg section { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .clock-dlg h4 { margin: 0 0 10px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+    .clock-home { display: flex; align-items: center; gap: 18px; padding: 20px; }
+    .clock-face { width: 76px; height: 76px; flex: none; }
+    .clock-home-text { flex: 1; min-width: 0; }
+    .clock-big { font-size: 2.5rem; font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; color: #fff; }
+    .clock-sub { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+    .clock-x { align-self: flex-start; width: 34px; height: 34px; border: 0; border-radius: 9px; background: rgba(255,255,255,.05); color: var(--muted) !important; font-size: 1.15rem !important; }
+    .clock-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+    .clock-row + .clock-row { border-top: 1px solid rgba(255,255,255,.05); }
+    .clock-row > svg { flex: none; color: #7f8da2; }
+    .clock-row.is-day > svg { color: #ffd479; }
+    .clock-row-main { flex: 1; min-width: 0; }
+    .clock-name { display: block; width: 100%; background: none; border: 0; border-bottom: 1px solid transparent; padding: 0; color: #fff !important; font-weight: 600 !important; text-overflow: ellipsis; }
+    .clock-name:hover { border-color: var(--border); }
+    .clock-name:focus { outline: 0; border-color: var(--primary); }
+    .clock-row-time { text-align: right; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .clock-row-time small { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+    .clock-ico { border: 0; background: none; padding: 6px; border-radius: 8px; color: #74839a !important; display: grid; place-items: center; }
+    .clock-ico:hover { background: rgba(255,255,255,.07); color: #fff !important; }
+    .clock-row .clock-ico + .clock-ico { margin-left: -10px; }
+    #clockFavs:not(:empty) { margin: -8px 0 12px; }
+    .clock-in { width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border); background: rgba(0,0,0,.22); }
+    .clock-in::placeholder { color: #8190a5; }
+    .clock-in:focus-visible, .clock-dlg input[type=range]:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .clock-hits { max-height: 232px; overflow-y: auto; margin-top: 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+    .clock-hits button { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 8px 10px; }
+    .clock-hits button:hover, .clock-hits button:focus-visible { background: rgba(255,255,255,.065); }
+    .clock-hits span { color: var(--muted); font-size: .85rem; }
+    .clock-hits b { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .clock-plan-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .clock-plan-head button { border: 0; background: none; color: var(--primary); font-size: .8rem; padding: 0 2px; }
+    .clock-dlg input[type=range] { width: 100%; accent-color: var(--primary); margin: 2px 0 0; }
+    .clock-timer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .clock-timer button { min-height: 40px; padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.04); }
+    .clock-timer button:hover { border-color: rgba(255,255,255,.28); }
+    .clock-timer form { display: flex; gap: 8px; flex: 1; min-width: 130px; }
+    .clock-timer .clock-in { min-width: 64px; }
+    .clock-run { font-size: 1.9rem; font-weight: 600; font-variant-numeric: tabular-nums; flex: 1; color: var(--nova); }
+    .clock-hint { margin: 10px 0 0; font-size: .76rem; color: var(--muted); }
+    .clock-dlg [hidden] { display: none !important; }
+
     /* Scroll to top */
     .scroll-top-btn {
       position: fixed; right: 20px; bottom: 24px; z-index: 500;
@@ -728,6 +794,8 @@
         <rect class="hero-trace-path" id="heroTracePath" x="1" y="1" width="98" height="98" rx="28" pathLength="100" />
       </svg>
       <header class="topbar">
+        <!-- Uhr (nur PC) -->
+        <button class="clock-btn" id="clockBtn" type="button"><span id="clockTime"></span><span class="clock-left" id="clockLeft"></span></button>
         <!-- Wetter (optional, nur PC): fragt erst nach Klick nach dem Standort -->
         <div class="weather" id="weather">
           <button class="weather-btn is-off" id="weatherBtn" type="button">
@@ -928,6 +996,41 @@
       </div>
     </footer>
   </div>
+
+  <!-- Uhr-Fenster -->
+  <dialog class="clock-dlg" id="clockDlg" aria-label="World clock and timer">
+    <div class="clock-home">
+      <svg class="clock-face" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" stroke="#3a4453" stroke-width="2"/>
+        <path d="M50 10v6M50 84v6M10 50h6M84 50h6" stroke="#74839a" stroke-width="3"/>
+        <path id="clockH" d="M50 50V29" stroke-width="5"/><path id="clockM" d="M50 50V18" stroke-width="3"/>
+        <path id="clockS" d="M50 56V16" stroke="#6ea8ff" stroke-width="1.5"/><circle cx="50" cy="50" r="2.500" fill="#6ea8ff" stroke="none"/>
+      </svg>
+      <div class="clock-home-text"><div class="clock-big" id="clockBig"></div><div class="clock-sub" id="clockSub"></div></div>
+      <button class="clock-x" id="clockClose" type="button" aria-label="Close">×</button>
+    </div>
+    <section>
+      <div id="clockFavs"></div>
+      <input class="clock-in" id="clockSearch" type="search" placeholder="Add a city or country" aria-label="Add a city or country" autocomplete="off">
+      <div class="clock-hits" id="clockHits" hidden></div>
+    </section>
+    <section id="clockPlan">
+      <div class="clock-plan-head"><h4 id="clockPlanText">Compare another time</h4><button type="button" id="clockNow" hidden>Back to now</button></div>
+      <input type="range" id="clockRange" min="0" max="1425" step="15" aria-label="Time at home">
+    </section>
+    <section>
+      <h4>Timer</h4>
+      <div class="clock-timer" id="clockPick">
+        <button type="button" data-min="5">5 min</button><button type="button" data-min="10">10 min</button><button type="button" data-min="15">15 min</button><button type="button" data-min="30">30 min</button>
+        <form id="clockForm"><input class="clock-in" id="clockMin" type="number" min="1" max="1440" step="1" required placeholder="Minutes" aria-label="Minutes"><button>Start</button></form>
+      </div>
+      <div class="clock-timer" id="clockRun" hidden>
+        <span class="clock-run" id="clockRest" role="timer"></span>
+        <button type="button" id="clockPlus">+1 min</button><button type="button" id="clockPause">Pause</button><button type="button" id="clockStop">Stop</button>
+      </div>
+      <p class="clock-hint">Only rings while this page stays open.</p>
+    </section>
+  </dialog>
 
   <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -1257,6 +1360,218 @@
       wide.addEventListener("change", refresh);
       document.addEventListener("visibilitychange", refresh);
       setInterval(refresh, FRESH);
+    })();
+
+    // --- Uhr, Zeitzonen, Timer --- (alles lokal, kein Dienst; Sommerzeiten kennt der Browser)
+    (() => {
+      const $ = id => document.getElementById(id), KEY = "hub-clock", MIN = 60000;
+      const dlg = $("clockDlg"), btn = $("clockBtn");
+      // Städte, die nicht selbst Namensgeber einer Zeitzone sind (Zone|Land|Städte); alle übrigen Zonen kommen dazu
+      const EXTRA = `Europe/Berlin|DE|Munich (München),Augsburg,Hamburg,Cologne (Köln),Frankfurt,Stuttgart
+Europe/Zurich|CH|Geneva (Genf),Basel
+Europe/Vienna|AT|Salzburg,Innsbruck,Graz
+Europe/London|GB|Manchester,Birmingham,Edinburgh,Glasgow
+Europe/Rome|IT|Milan (Mailand),Naples (Neapel),Turin
+Europe/Madrid|ES|Barcelona,Valencia,Seville,Palma
+Europe/Paris|FR|Lyon,Marseille,Nice (Nizza)
+Europe/Istanbul|TR|Ankara,Antalya,Izmir
+Europe/Kyiv|UA|Kyiv (Kiew),Lviv,Odesa
+Europe/Stockholm|SE|Gothenburg,Malmö
+Europe/Warsaw|PL|Krakow (Krakau)
+Europe/Lisbon|PT|Porto,Faro
+Atlantic/Canary|ES|Tenerife (Teneriffa),Gran Canaria
+Australia/Sydney|AU|Canberra,Newcastle,Wollongong,Byron Bay,Coffs Harbour,Albury
+Australia/Melbourne|AU|Geelong,Ballarat,Bendigo
+Australia/Brisbane|AU|Gold Coast,Sunshine Coast,Cairns,Townsville,Toowoomba,Mackay,Rockhampton
+Australia/Perth|AU|Bunbury,Fremantle,Broome
+Australia/Hobart|AU|Launceston
+Australia/Darwin|AU|Alice Springs
+Australia/Adelaide|AU|Mount Gambier
+Pacific/Auckland|NZ|Wellington,Christchurch,Queenstown
+America/New_York|US|Washington,Boston,Miami,Atlanta,Philadelphia,Orlando
+America/Chicago|US|Dallas,Houston,Austin,New Orleans
+America/Denver|US|Salt Lake City
+America/Los_Angeles|US|San Francisco,Seattle,San Diego,Las Vegas
+America/Toronto|CA|Ottawa,Montreal
+America/Edmonton|CA|Calgary
+America/Sao_Paulo|BR|Rio de Janeiro,Brasilia
+Asia/Kolkata|IN|Delhi,Mumbai,Bangalore,Chennai
+Asia/Shanghai|CN|Beijing (Peking),Shenzhen
+Asia/Tokyo|JP|Osaka,Kyoto
+Asia/Ho_Chi_Minh|VN|Hanoi
+Asia/Bangkok|TH|Phuket,Chiang Mai
+Asia/Makassar|ID|Bali,Denpasar
+Asia/Dubai|AE|Abu Dhabi
+Asia/Jerusalem|IL|Tel Aviv
+Africa/Johannesburg|ZA|Cape Town (Kapstadt),Pretoria,Durban
+Africa/Lagos|NG|Abuja
+Africa/Accra|GH|Accra,Kumasi`;
+      const LAND = { DE: "Berlin,Busingen", AT: "Vienna", CH: "Zurich", GB: "London", IT: "Rome", ES: "Madrid,Canary,Ceuta", FR: "Paris", TR: "Istanbul", SE: "Stockholm", PL: "Warsaw", PT: "Lisbon,Madeira,Azores", NL: "Amsterdam", BE: "Brussels", DK: "Copenhagen", NO: "Oslo", FI: "Helsinki", IE: "Dublin", GR: "Athens", HU: "Budapest", RO: "Bucharest", BG: "Sofia", HR: "Zagreb", RS: "Belgrade", CZ: "Prague", SK: "Bratislava", SI: "Ljubljana", MT: "Malta", RU: "Moscow,Kaliningrad,Samara,Volgograd,Yekaterinburg,Omsk,Novosibirsk,Krasnoyarsk,Irkutsk,Yakutsk,Vladivostok", NZ: "Auckland,Chatham", US: "New_York,Chicago,Denver,Phoenix,Los_Angeles,Anchorage,Honolulu,Detroit,Boise", CA: "Toronto,Vancouver,Edmonton,Winnipeg,Halifax,St_Johns,Regina", MX: "Mexico_City,Cancun,Tijuana,Monterrey", BR: "Sao_Paulo,Manaus,Fortaleza,Recife,Bahia", AR: "Buenos_Aires", CL: "Santiago", CO: "Bogota", PE: "Lima", JM: "Jamaica", IN: "Kolkata,Calcutta", CN: "Shanghai,Urumqi", JP: "Tokyo", KR: "Seoul", HK: "Hong_Kong", TW: "Taipei", SG: "Singapore", MY: "Kuala_Lumpur", TH: "Bangkok", VN: "Ho_Chi_Minh,Saigon", ID: "Jakarta,Makassar,Jayapura", PH: "Manila", AE: "Dubai", SA: "Riyadh", QA: "Qatar", IL: "Jerusalem", IR: "Tehran", IQ: "Baghdad", PK: "Karachi", BD: "Dhaka", LK: "Colombo", NP: "Kathmandu,Katmandu", GE: "Tbilisi", AM: "Yerevan", KZ: "Almaty", EG: "Cairo", MA: "Casablanca", TN: "Tunis", NG: "Lagos", GH: "Accra", KE: "Nairobi", ET: "Addis_Ababa", ZA: "Johannesburg", SN: "Dakar", UG: "Kampala", TZ: "Dar_es_Salaam", IS: "Reykjavik", FJ: "Fiji", UA: "Kiev,Kyiv" };
+
+      /* ---- Speicher ---- */
+      const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
+      const valid = tz => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; } catch (e) { return false; } };
+      let st = {};
+      try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+      st.favs = Array.isArray(st.favs) ? st.favs.filter(f => f && valid(f.tz)) : [];
+      if (st.home && !valid(st.home.tz)) st.home = null;
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+      const cityOf = tz => tz.split("/").pop().replace(/_/g, " ");
+      const home = () => st.home || { tz: deviceZone, city: cityOf(deviceZone), name: "" };
+
+      /* ---- Zeitrechnung ---- */
+      const fmts = {};
+      function parts(tz, t) {
+        const f = fmts[tz] ||= new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+        const o = {}; for (const p of f.formatToParts(t)) o[p.type] = +p.value; return o;
+      }
+      const wall = (tz, t) => { const p = parts(tz, t); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second); };
+      const offset = (tz, t) => Math.round((wall(tz, t) - Math.floor(t / 1000) * 1000) / MIN);
+      const hm = (tz, t) => { const p = parts(tz, t); return String(p.hour).padStart(2, "0") + ":" + String(p.minute).padStart(2, "0"); };
+      function diffText(tz, t) {
+        const d = offset(tz, t) - offset(home().tz, t); if (!d) return "same time";
+        const a = Math.abs(d), m = a % 60; return (d > 0 ? "+" : "−") + Math.floor(a / 60) + (m ? ":" + String(m).padStart(2, "0") : "") + " h";
+      }
+      function dayText(tz, t) {
+        const d = Math.round((Math.floor(wall(tz, t) / 864e5) - Math.floor(wall(home().tz, t) / 864e5)));
+        return d > 0 ? "next day" : d < 0 ? "previous day" : "same day";
+      }
+      let planned = null; // Minuten seit Mitternacht zu Hause, null = jetzt
+      function shownTime() {
+        const now = Date.now(); if (planned === null) return now;
+        const tz = home().tz, p = parts(tz, now), want = Date.UTC(p.year, p.month - 1, p.day, 0, planned);
+        let t = want - offset(tz, now) * MIN; return want - offset(tz, t) * MIN;
+      }
+
+      /* ---- Anzeige ---- */
+      const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></svg>';
+      const MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 14.200A8 8 0 1 1 9.800 4.500a6.300 6.300 0 0 0 9.700 9.700z"/></svg>';
+      const ICO = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      function buildFavs() {
+        $("clockFavs").replaceChildren(...st.favs.map((f, i) => {
+          const r = document.createElement("div"); r.className = "clock-row";
+          r.innerHTML = `<span class="clock-row-main"><input class="clock-name" maxlength="40" title="Click to rename"><span class="clock-sub"></span></span><span class="clock-row-time"></span>
+            <button type="button" class="clock-ico" data-a="home" title="Use as home">${ICO('<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>')}</button>
+            <button type="button" class="clock-ico" data-a="del" title="Remove">${ICO('<path d="m6 6 12 12M18 6 6 18"/>')}</button>`;
+          const n = r.querySelector(".clock-name"); n.value = f.name || f.city; n.setAttribute("aria-label", "Name for " + f.city);
+          n.addEventListener("change", () => { f.name = n.value.trim(); n.value = f.name || f.city; save(); paint(); });
+          n.addEventListener("keydown", e => { if (e.key === "Enter") n.blur(); });
+          r.querySelectorAll("button").forEach(b => b.setAttribute("aria-label", b.title + ": " + f.city));
+          r.querySelector('[data-a="del"]').onclick = () => { st.favs.splice(i, 1); save(); buildFavs(); $("clockSearch").focus(); };
+          r.querySelector('[data-a="home"]').onclick = () => { const old = home(); st.home = f.tz === deviceZone ? null : f; if (f.tz === deviceZone && f.name) st.home = f; st.favs.splice(i, 1, old); planned = null; save(); buildFavs(); };
+          return r;
+        }));
+        paint();
+      }
+      let lastMin = "";
+      function paint() {
+        const now = Date.now(), hz = home(), txt = hm(hz.tz, now);
+        if ($("clockTime").textContent !== txt) { $("clockTime").textContent = txt; btn.title = hz.city + ", " + txt + ". World clock and timer"; btn.setAttribute("aria-label", btn.title); }
+        if (!dlg.open) { lastMin = ""; return; }
+        const t = shownTime(), p = parts(hz.tz, t);
+        $("clockH").setAttribute("transform", `rotate(${(p.hour % 12) * 30 + p.minute / 2} 50 50)`);
+        $("clockM").setAttribute("transform", `rotate(${p.minute * 6} 50 50)`);
+        $("clockS").setAttribute("transform", `rotate(${p.second * 6} 50 50)`); $("clockS").style.display = planned === null ? "" : "none";
+        if (planned === null && document.activeElement !== $("clockRange")) $("clockRange").value = p.hour * 60 + p.minute;
+        const key = Math.floor(t / MIN) + "|" + planned + "|" + hz.tz + "|" + st.favs.map(f => f.tz + f.name).join();
+        if (key === lastMin) return; lastMin = key;
+        $("clockBig").textContent = hm(hz.tz, t);
+        $("clockSub").textContent = (hz.name && hz.name !== hz.city ? hz.name + ", " : "") + hz.city + ", " + new Intl.DateTimeFormat("en-GB", { timeZone: hz.tz, weekday: "short", day: "numeric", month: "short" }).format(t);
+        $("clockPlan").hidden = !st.favs.length; $("clockNow").hidden = planned === null;
+        $("clockPlanText").textContent = planned === null ? "Compare another time" : `When it’s ${hm(hz.tz, t)} at home`;
+        $("clockRange").setAttribute("aria-valuetext", hm(hz.tz, t));
+        st.favs.forEach((f, i) => {
+          const r = $("clockFavs").children[i]; if (!r) return; const h = parts(f.tz, t).hour, day = h >= 7 && h < 21;
+          r.classList.toggle("is-day", day); r.querySelector(":scope > svg")?.remove(); r.insertAdjacentHTML("afterbegin", day ? SUN : MOON);
+          r.querySelector(".clock-sub").textContent = (f.name && f.name !== f.city ? f.city + ", " : "") + diffText(f.tz, t);
+          const c = r.querySelector(".clock-row-time"), s = document.createElement("small"); s.textContent = dayText(f.tz, t); c.replaceChildren(hm(f.tz, t), s);
+        });
+      }
+
+      /* ---- Suche ---- */
+      const fold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      let places = null;
+      function getPlaces() {
+        if (places) return places;
+        const en = new Intl.DisplayNames("en", { type: "region" }), de = new Intl.DisplayNames("de", { type: "region" }), by = {};
+        for (const c in LAND) for (const z of LAND[c].split(",")) by[z] = c;
+        const seen = new Set(), out = [], add = (city, tz, cc, main) => {
+          const show = city.replace(/ \(.*\)/, ""); if (seen.has(show + cc)) return; seen.add(show + cc);
+          const land = cc ? en.of(cc) : tz.split("/")[0];
+          out.push({ city: show, tz, land, main, a: fold(city), b: fold(land + " " + (cc ? de.of(cc) : "") + " " + tz) });
+        };
+        const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [];
+        const lines = EXTRA.split("\n").map(l => l.trim().split("|")).filter(l => valid(l[0]));
+        for (const z of new Set([...lines.map(l => l[0]), ...zones])) { if (!z.includes("/") || z.startsWith("Etc/")) continue; const k = z.split("/").pop(); add(k === "Calcutta" ? "Kolkata" : k === "Saigon" ? "Ho Chi Minh" : k === "Kiev" ? "Kyiv" : k === "Katmandu" ? "Kathmandu" : cityOf(z), z, by[k] || (z.startsWith("Australia/") ? "AU" : ""), true); }
+        for (const [tz, cc, list] of lines) for (const c of list.split(",")) add(c, tz, cc, false);
+        return places = out;
+      }
+      function search() {
+        const q = fold($("clockSearch").value.trim()), box = $("clockHits"); box.hidden = !q; if (!q) return;
+        const rank = p => p.a.startsWith(q) ? 0 : p.a.includes(" " + q) || p.a.includes("(" + q) ? 1 : p.a.includes(q) ? 2 : (" " + p.b).includes(" " + q) ? 3 : 9;
+        const hits = getPlaces().map(p => [rank(p), p]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || b[1].main - a[1].main || a[1].city.localeCompare(b[1].city)).slice(0, 40);
+        const now = Date.now();
+        if (!hits.length) { box.innerHTML = '<p class="clock-hint" style="padding:0 10px">Not in the list. Try a larger city nearby or the country.</p>'; return; }
+        box.replaceChildren(...hits.map(([, p]) => { const b = document.createElement("button"), l = document.createElement("div"), s = document.createElement("span"), t = document.createElement("b");
+          b.type = "button"; s.textContent = " " + p.land; l.append(p.city, s); t.textContent = hm(p.tz, now); b.append(l, t); b.title = "Add " + p.city;
+          b.onclick = () => { if (!st.favs.some(f => f.city === p.city && f.tz === p.tz)) { st.favs.push({ city: p.city, tz: p.tz, name: "" }); save(); }
+            $("clockSearch").value = ""; search(); buildFavs(); const i = st.favs.findIndex(f => f.city === p.city && f.tz === p.tz), n = $("clockFavs").children[i].querySelector(".clock-name"); n.focus(); n.select(); };
+          return b; }));
+      }
+      $("clockSearch").addEventListener("input", search);
+      $("clockSearch").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("clockHits").querySelector("button")?.click(); } });
+      $("clockRange").addEventListener("input", e => { planned = +e.target.value; paint(); });
+      $("clockNow").onclick = () => { planned = null; $("clockRange").focus(); const p = parts(home().tz, Date.now()); $("clockRange").value = p.hour * 60 + p.minute; paint(); };
+
+      /* ---- Timer: Ton wird vorab auf der Audio-Uhr geplant, damit er auch im Hintergrund-Tab pünktlich kommt ---- */
+      let ctx = null, tones = [], toneAt = 0;
+      function hush() { tones.forEach(o => { try { o.stop(); } catch (e) {} }); tones = []; }
+      function arm(ms) {
+        hush(); if (!ctx) return; toneAt = ctx.currentTime + Math.max(ms, 0) / 1000 + .05;
+        for (let r = 0; r < 12; r++) for (let k = 0; k < 3; k++) {
+          const o = ctx.createOscillator(), g = ctx.createGain(), at = toneAt + r * 1.8 + k * .22;
+          o.frequency.value = k === 2 ? 1175 : 880; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.22, at + .02); g.gain.exponentialRampToValueAtTime(.001, at + .2);
+          o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + .22); tones.push(o);
+        }
+      }
+      function audio() { try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; } }
+      const left = () => st.timer ? (st.timer.pause ?? st.timer.end - Date.now()) : 0;
+      const isDone = () => !!st.timer && st.timer.pause == null && left() <= 0;
+      function start(min) { if (!(min > 0)) return; audio(); st.timer = { end: Date.now() + min * MIN }; save(); arm(min * MIN); tick(); }
+      function stop() { hush(); delete st.timer; save(); document.title = TITLE; tick(); }
+      const TITLE = document.title;
+      const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+      $("clockPick").addEventListener("click", e => { const m = e.target.closest("[data-min]")?.dataset.min; if (m) start(+m); });
+      $("clockForm").addEventListener("submit", e => { e.preventDefault(); start(+$("clockMin").value); $("clockMin").value = ""; });
+      $("clockStop").onclick = stop;
+      $("clockPlus").onclick = () => { audio(); if (st.timer.pause != null) st.timer.pause += MIN; else { st.timer.end = Math.max(st.timer.end, Date.now()) + MIN; arm(left()); } document.title = TITLE; save(); tick(); };
+      $("clockPause").onclick = () => { audio(); if (st.timer.pause != null) { st.timer = { end: Date.now() + st.timer.pause }; arm(left()); } else { st.timer = { pause: left() }; hush(); } save(); tick(); };
+
+      function tick() {
+        const on = !!st.timer, done = isDone(), ms = left();
+        $("clockPick").hidden = on; $("clockRun").hidden = !on; btn.classList.toggle("is-done", done);
+        const txt = !on ? "" : done ? "Time’s up" : mmss(ms) + (st.timer.pause != null ? " paused" : "");
+        $("clockLeft").textContent = txt; $("clockRest").textContent = done ? "Time’s up" : on ? mmss(ms) : "";
+        $("clockPause").hidden = done; $("clockPause").textContent = on && st.timer.pause != null ? "Resume" : "Pause";
+        if (done) document.title = "⏰ Time’s up";
+        // nach Standby läuft die Audio-Uhr nach: Ton neu einplanen
+        if (on && !done && st.timer.pause == null && ctx && Math.abs(toneAt - ctx.currentTime - ms / 1000) > 2) arm(ms);
+        paint();
+      }
+
+      /* ---- Fenster ---- */
+      btn.addEventListener("click", () => {
+        if (isDone()) return stop();
+        planned = null; dlg.showModal(); buildFavs(); tick();
+        if (st.timer && !ctx) { audio(); if (st.timer.pause == null) arm(left()); } // nach Neuladen braucht Ton einen Klick
+      });
+      $("clockClose").onclick = () => dlg.close();
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", () => { $("clockSearch").value = ""; search(); planned = null; btn.focus(); });
+      dlg.addEventListener("keydown", e => { if (e.key === "/") e.stopPropagation(); });
+      // Timer, der schon länger als eine Stunde abgelaufen ist, stillschweigend verwerfen
+      if (st.timer && st.timer.pause == null && left() < -60 * MIN) { delete st.timer; save(); }
+      tick(); setInterval(tick, 1000); document.addEventListener("visibilitychange", tick);
     })();
 
     // --- Smoothness: Reveal on scroll ---
