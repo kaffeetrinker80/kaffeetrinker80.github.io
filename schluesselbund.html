@@ -829,7 +829,7 @@
           <h1>Tool Hub Schlüsselbund</h1>
           <div class="brand-sub">Logins, PINs und Passwörter für alle Tool-Hub-Tools</div>
         </div>
-        <span class="version" id="versionBadge">V2.7.0</span>
+        <span class="version" id="versionBadge">V2.7.1</span>
       </div>
       <div class="topbar-spacer"></div>
       <a class="btn sm quiet back-link" href="/" title="Zurück zum Tool Hub">← Tool Hub</a>
@@ -909,14 +909,14 @@
       </div>
       <div class="dlg-body">
         <div class="kind-switch">
-          <label><input type="radio" name="kind" value="user" />Benutzer-Login<small>E-Mail und Passwort</small></label>
+          <label><input type="radio" name="kind" value="user" />Benutzer-Login<small>Name oder E-Mail und Passwort</small></label>
           <label><input type="radio" name="kind" value="pin" />PIN / Passwort<small>Ohne Benutzer</small></label>
         </div>
 
         <div class="kind-fields" data-kind="user">
           <div class="two">
             <label class="field">Benutzername / E-Mail
-              <input type="email" name="email" placeholder="testuser@nova-test.de" />
+              <input type="text" name="email" placeholder="testuser@nova-test.de oder A-NO 123" autocapitalize="none" autocorrect="off" spellcheck="false" />
             </label>
             <label class="field">Passwort
               <span class="input-with-btn">
@@ -964,7 +964,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const APP = { name: 'Tool Hub Schlüsselbund', version: '2.7.0' };
+    const APP = { name: 'Tool Hub Schlüsselbund', version: '2.7.1' };
     const STORAGE_KEY = 'toolHubSchluesselbund.projects.v2';
     const ACTIVE_KEY = 'toolHubSchluesselbund.active.v2';
     const THEME_KEY = 'toolHubSchluesselbund.theme';
@@ -1099,10 +1099,16 @@
     const fmtShort = (iso) => iso ? new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 
     // ---------- Datenmodell ----------
+    // E-Mails immer klein, Benutzernamen (z. B. Kennzeichen) genau so, wie sie eingegeben wurden
+    function normalizeLogin(v) {
+      const t = String(v || '').trim();
+      return t.includes('@') ? t.toLowerCase() : t;
+    }
+
     function normalizeUser(u = {}) {
       return {
         id: u.id || uid('user'),
-        email: String(u.email || '').trim().toLowerCase(),
+        email: normalizeLogin(u.email),
         password: String(u.password || ''),
         role: String(u.role || ''),
         notes: String(u.notes || ''),
@@ -1687,12 +1693,12 @@
       let item;
 
       if (kind === 'user') {
-        const email = entryForm.email.value.trim().toLowerCase();
+        const email = normalizeLogin(entryForm.email.value);
         const password = entryForm.password.value;
         if (!email) { entryForm.email.focus(); return toast('Bitte Benutzername oder E-Mail eingeben.'); }
         if (!password) { entryForm.password.focus(); return toast('Bitte ein Passwort eingeben.'); }
-        const dup = target.users.find(u => u.email === email && u.id !== editing.entryId);
-        if (dup && !confirm('Diese E-Mail gibt es in diesem Projekt schon. Trotzdem speichern?')) return;
+        const dup = target.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.id !== editing.entryId);
+        if (dup && !confirm('Diesen Benutzer gibt es in diesem Projekt schon. Trotzdem speichern?')) return;
         item = normalizeUser({
           id: editing.entryId || undefined,
           email, password,
@@ -1924,7 +1930,7 @@
         case 'copySecret':
           return copyText(kind === 'user' ? entry.password : entry.secret, kind === 'user' ? 'Passwort kopiert.' : `${secretType(entry.secret)} kopiert.`);
         case 'copyEmail':
-          return copyText(entry.email, 'E-Mail kopiert.');
+          return copyText(entry.email, 'Benutzer kopiert.');
         case 'copyAll':
           if (kind === 'user') {
             return copyText(`Projekt: ${p.name}\nURL: ${p.url || '-'}\nBenutzer: ${entry.email}\nPasswort: ${entry.password}\nRolle/Zweck: ${entry.role || '-'}`, 'Login kopiert.');
