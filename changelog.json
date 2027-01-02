@@ -1,5 +1,15 @@
 [
   {
+    "date": "2027-01-02",
+    "tool": "KH Cleaning Generator",
+    "text": "Updated",
+    "type": "update",
+    "category": "theocratic",
+    "auto": true,
+    "version": "2.7.2",
+    "key": "theocratic/kh-cleaning-generator"
+  },
+  {
     "date": "2027-01-01",
     "tool": "PDF-Werkbank",
     "text": "Released V1.0.1",
@@ -11,7 +21,7 @@
   },
   {
     "date": "2027-01-01",
-    "tool": "Klarbeleg – E-Rechnungen lesen &amp;amp; erstellen",
+    "tool": "Klarbeleg – E-Rechnungen lesen &amp; erstellen",
     "text": "Released V1.0.0",
     "type": "new",
     "category": "work",
@@ -81,7 +91,7 @@
   },
   {
     "date": "2026-12-30",
-    "tool": "Audio Patchbay — Format &amp;amp; Transcription Deck",
+    "tool": "Audio Patchbay — Format &amp; Transcription Deck",
     "text": "Updated to V2.3.1",
     "type": "update",
     "category": "projects",
@@ -201,7 +211,7 @@
   },
   {
     "date": "2026-12-19",
-    "tool": "Faktura – Angebot &amp;amp; Rechnung",
+    "tool": "Faktura – Angebot &amp; Rechnung",
     "text": "Updated to V1.9.1",
     "type": "update",
     "category": "projects",
@@ -221,7 +231,7 @@
   },
   {
     "date": "2026-12-18",
-    "tool": "Spülprotokoll – Auswertung &amp;amp; Berichte",
+    "tool": "Spülprotokoll – Auswertung &amp; Berichte",
     "text": "Updated",
     "type": "update",
     "category": "nova",
@@ -521,7 +531,7 @@
   },
   {
     "date": "2026-11-22",
-    "tool": "Faktura – Angebot &amp;amp; Rechnung",
+    "tool": "Faktura – Angebot &amp; Rechnung",
     "text": "Updated to V1.8.1",
     "type": "update",
     "category": "projects",
@@ -788,15 +798,5 @@
     "auto": true,
     "version": "3.0.11",
     "key": "nova/spuelprotokoll-anlagen"
-  },
-  {
-    "date": "2026-11-05",
-    "tool": "PTC Organizer",
-    "text": "Updated",
-    "type": "update",
-    "category": "theocratic",
-    "auto": true,
-    "version": null,
-    "key": "theocratic/ptc-organizer"
   }
 ]
