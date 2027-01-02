@@ -54,15 +54,9 @@ def load_json(path, default):
 
 
 def tool_names():
-    """Anzeigenamen aus der publicTools-Liste der Landing-Page."""
-    names = {}
-    try:
-        src = open("index.html", encoding="utf-8").read()
-    except OSError:
-        return names
-    for m in re.finditer(r'name:\s*"([^"]+)"[^}]*?path:\s*"/([^"]+?)/?(?:index\.html)?"', src):
-        names[m.group(2).strip("/")] = m.group(1)
-    return names
+    """Anzeigenamen aus search.json (Liste von "Jump to Tool")."""
+    return {t["path"].strip("/").lower(): t["name"] for t in load_json("search.json", [])
+            if t.get("path") and t.get("name")}
 
 
 def show(repo_dir, rev, path):
@@ -90,7 +84,7 @@ def folder_exists(repo_dir, rev, folder):
 
 def title_of(repo_dir, rev, folder):
     m = re.search(r"<title>([^<]+)</title>", show(repo_dir, rev, f"{folder}/index.html"), re.I)
-    return m.group(1).strip() if m else folder.replace("-", " ").title()
+    return html.unescape(m.group(1)).strip() if m else folder.replace("-", " ").title()
 
 
 def process_repo(repo, category, last_sha, names, workdir):
@@ -139,7 +133,7 @@ def process_repo(repo, category, last_sha, names, workdir):
         is_fix = bool(re.match(r"^fix\b", custom, re.I))
 
         key = f"{repo}/{folder}"
-        name = names.get(key) or title_of(d, head, folder)
+        name = names.get(key.lower()) or title_of(d, head, folder)
         is_new = not folder_exists(d, base, folder)
         version = find_version(d, head, fs)
         old_version = None if is_new else find_version(d, base, fs)
@@ -190,6 +184,13 @@ def merge(changelog, new):
 def main():
     state = load_json(STATE, {})
     changelog = load_json(CHANGELOG, [])
+    # alte Einträge reparieren, in denen "&" doppelt maskiert wurde
+    repaired = False
+    for e in changelog:
+        for k in ("tool", "text"):
+            if "&amp;amp;" in e.get(k, ""):
+                e[k] = e[k].replace("&amp;amp;", "&amp;")
+                repaired = True
     names = tool_names()
     all_new = []
     with tempfile.TemporaryDirectory() as wd:
@@ -198,7 +199,7 @@ def main():
             all_new += entries
             if head:
                 state[repo] = head
-    if all_new:
+    if all_new or repaired:
         changelog = merge(changelog, all_new)
         with open(CHANGELOG, "w", encoding="utf-8") as fh:
             json.dump(changelog, fh, ensure_ascii=False, indent=2)
